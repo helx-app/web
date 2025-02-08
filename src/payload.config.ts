@@ -14,6 +14,9 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
+  routes: {
+    admin: "/Q8LnVWFzgq7c2CwKcBf2",
+  },
   admin: {
     user: Users.slug,
     importMap: {
