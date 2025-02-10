@@ -1,9 +1,9 @@
+"use client";
+
 import Aurora from "@/components/background/Aurora";
 import SpotlightCard from "@/components/SpotlightCard/SpotlightCard";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
 import { ChartColumnIcon, CheckCircleIcon, CodeIcon, DatabaseIcon, GitBranchIcon, LayersIcon, UserIcon } from "lucide-react";
-import Squares from "@/components/Squares/Squares";
 import Footer from "@/components/sections/Footer";
 
 export default function Home() {
@@ -43,7 +43,7 @@ export default function Home() {
           Click, click, click, and you're done. No more fiddling with configurations, no more waiting for hours for your deployment to finish. Just click and go.
         </p>
 
-        <div className="mt-20 grid grid-cols-3 gap-5">
+        <div className="mt-20 grid md:grid-cols-3 gap-5">
           <SpotlightCard className="flex flex-col items-center gap-y-10" spotlightColor="rgba(203, 26, 65, 0.5)">
             <h2 className=" text-3xl text-center">
               Database hosting
@@ -78,7 +78,7 @@ export default function Home() {
         <h2 className="text-5xl font-light">
           Or bring your own “things”
         </h2>
-        <p className="mt-5 w-1/2">
+        <p className="mt-5 md:w-1/2">
           Already have your own setup? No problem. Bring your favorite tools, frameworks, or services, and deploy them effortlessly—just click and go.
         </p>
 
@@ -108,11 +108,11 @@ export default function Home() {
         <h2 className="text-5xl font-light text-right">
           Remove the limit of your “things”
         </h2>
-        <p className="mt-5 w-1/2 text-right ml-auto">
+        <p className="mt-5 md:w-1/2 text-right ml-auto">
           With Helx, your deployments evolve without limits. Scale effortlessly, adapt seamlessly, and grow infinitely—because a true helix never stops.
         </p>
 
-        <div className="mt-10 grid grid-cols-4 gap-10">
+        <div className="mt-10 grid md:grid-cols-4 gap-10">
           <div>
             <GitBranchIcon size={100} className="size-14 stroke-primary border-primary border-2 rounded-xl p-2 mb-5" strokeWidth={1} />
             <h3 className="text-xl mb-5">
