@@ -39,7 +39,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${ibmPlexSerif.style} antialiased`}
+        className={`${ibmPlexSerif.style} antialiased bg-black`}
       >
         <ThemeProvider
           attribute="class"
