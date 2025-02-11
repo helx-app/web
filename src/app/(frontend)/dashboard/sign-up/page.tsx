@@ -4,10 +4,62 @@ import LiquidChrome from "@/components/LiquidChrome/LiquidChrome";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { SupabaseContext } from "@/context/SupabaseContext";
 import Image from "next/image";
 import Link from "next/link";
+import { useContext } from "react";
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import { Form, FormField, FormLabel, FormItem, FormMessage, FormControl } from "@/components/ui/form";
+import { useRouter } from "next/navigation";
+
+const formSchema = z.object({
+    email: z.string()
+        .email({
+            message: "Invalid email address.",
+        }),
+    password: z
+        .string().min(8, {
+            message: "Password must be at least 8 characters.",
+        })
+        .regex(/(?=.*[0-9])/, {
+            message: "Password must contain a number.",
+        })
+        .regex(/(?=.*[A-Z])/, {
+            message: "Password must contain an uppercase letter.",
+        })
+})
 
 export default function Page() {
+    const router = useRouter();
+    const [supabase, setSupabase] = useContext(SupabaseContext);
+
+    const form = useForm<z.infer<typeof formSchema>>({
+        resolver: zodResolver(formSchema),
+        defaultValues: {
+            email: "",
+            password: "",
+        },
+    })
+
+    function onSubmit(values: z.infer<typeof formSchema>) {
+        supabase?.auth.signUp({
+            email: values.email,
+            password: values.password,
+        }).then((user) => {
+            if (user.error) {
+                form.setError("email", {
+                    message: user.error.message
+                })
+            }
+
+            if (!user.error) {
+                router.push("/dashboard/sign-in")
+            }
+        })
+    }
+
     return (
         <main className="grid md:grid-cols-2 lg:grid-cols-3">
             <div className="py-10 px-10">
@@ -25,39 +77,59 @@ export default function Page() {
                     Create an account to get started.
                 </p>
 
-                <div className="mt-10">
-                    <div className="grid w-full items-center gap-2">
-                        <Label htmlFor="email">Email</Label>
-                        <Input className="w-full" type="email" id="email" placeholder="Email" />
-                    </div>
-                    <div className="grid w-full items-center gap-2 mt-5">
-                        <Label htmlFor="password">Password</Label>
-                        <Input className="w-full" type="password" id="password" placeholder="Password" />
-                    </div>
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="mt-10">
+                        <FormField
+                            control={form.control}
+                            name="email"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Email</FormLabel>
+                                    <FormControl>
+                                        <Input {...field} type="text" placeholder="Email" />
+                                    </FormControl>
+                                    <FormMessage {...field} />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="password"
+                            render={({ field }) => (
+                                <FormItem className="mt-5">
+                                    <FormLabel>Password</FormLabel>
+                                    <FormControl>
+                                        <Input {...field} type="password" placeholder="Password" />
+                                    </FormControl>
+                                    <FormMessage {...field} />
+                                </FormItem>
+                            )}
+                        />
 
-                    <div className="my-10 border-t border-white/10">
+                        <div className="my-10 border-t border-white/10">
 
-                    </div>
+                        </div>
 
-                    <div className="grid gap-5">
-                        <Button className="w-full" variant={"outline"}>
-                            Sign up with GitHub
-                        </Button>
-                        <Button className="w-full" variant={"outline"}>
-                            Sign up with Google
-                        </Button>
+                        <div className="grid gap-5">
+                            <Button className="w-full" disabled variant={"outline"}>
+                                Sign up with GitHub
+                            </Button>
+                            <Button className="w-full" disabled variant={"outline"}>
+                                Sign up with Google
+                            </Button>
 
-                        <Button className="w-full">
-                            Sign up
-                        </Button>
-                    </div>
+                            <Button className="w-full" type="submit">
+                                Sign up
+                            </Button>
+                        </div>
 
-                    <div>
-                        <p className="mt-5 text-xs text-center">
-                            Already have an account? <Link href="/dashboard/sign-in" className="font-semibold underline">Sign in</Link>
-                        </p>
-                    </div>
-                </div>
+                        <div>
+                            <p className="mt-5 text-xs text-center">
+                                Already have an account? <Link href="/dashboard/sign-in" className="font-semibold underline">Sign in</Link>
+                            </p>
+                        </div>
+                    </form>
+                </Form>
             </div>
             <aside className="hidden md:block lg:col-span-2 bg-foreground h-screen overflow-clip">
                 <LiquidChrome

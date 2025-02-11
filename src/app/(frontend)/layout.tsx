@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Serif } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ui/theme-provider";
+import ClientProvider from "./ClientProvider";
 
 const ibmPlexSerif = IBM_Plex_Serif({
   weight: [
@@ -50,7 +51,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <ClientProvider>
+            {children}
+          </ClientProvider>
         </ThemeProvider>
       </body>
     </html>
