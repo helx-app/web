@@ -1,0 +1,198 @@
+"use client"
+
+import { useState } from "react"
+import Link from "next/link"
+import { ArrowLeft, GitBranch, Globe, Clock, MoreVertical, ExternalLink } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Card, CardContent, CardTitle } from "@/components/ui/card"
+import { TopNav } from "@/components/dashboard/top-nav"
+
+// Mock data for the project
+const project = {
+    id: "1",
+    name: "My Awesome Project",
+    framework: "Next.js",
+    status: "Production",
+    domain: "awesome-project.vercel.app",
+    lastDeployed: "2 hours ago",
+    gitRepository: "https://github.com/username/awesome-project",
+}
+
+// Mock data for recent deployments
+const recentDeployments = [
+    { id: "1", status: "Ready", commit: "abc1234", branch: "main", deployedAt: "2 hours ago" },
+    { id: "2", status: "Error", commit: "def5678", branch: "feature/new-api", deployedAt: "1 day ago" },
+    { id: "3", status: "Ready", commit: "ghi9012", branch: "main", deployedAt: "3 days ago" },
+]
+
+export default function ProjectPage({ params }: { params: { id: string } }) {
+    const [activeTab, setActiveTab] = useState("overview")
+
+    return (
+        <div className="min-h-screen">
+            <TopNav />
+
+            <header className="">
+                <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center">
+                            <h1 className="text-3xl font-bold">{project.name}</h1>
+                            <Badge variant={project.status === "Production" ? "default" : "secondary"} className="ml-2">
+                                {project.status}
+                            </Badge>
+                        </div>
+                        <div className="flex items-center space-x-4">
+                            <Button variant="outline">Visit</Button>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline" size="icon">
+                                        <MoreVertical className="h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                    <DropdownMenuItem>Rename</DropdownMenuItem>
+                                    <DropdownMenuItem>Duplicate</DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem className="text-red-600">Delete</DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main className="container mx-auto px-4 sm:px-6 lg:px-8">
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+                    <TabsList>
+                        <TabsTrigger value="overview">Overview</TabsTrigger>
+                        <TabsTrigger value="deployments">Deployments</TabsTrigger>
+                        <TabsTrigger value="settings">Settings</TabsTrigger>
+                    </TabsList>
+
+                    <TabsContent value="overview" className="space-y-4">
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <Card className="">
+                                <CardTitle className="p-6">
+                                    Project Info
+                                </CardTitle>
+                                <CardContent>
+                                    <dl className="space-y-2">
+                                        <div className="flex justify-between">
+                                            <dt className="text-sm ">Framework</dt>
+                                            <dd className="text-sm font-medium">{project.framework}</dd>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <dt className="text-sm ">Status</dt>
+                                            <dd>
+                                                <Badge variant={project.status === "Production" ? "default" : "secondary"}>
+                                                    {project.status}
+                                                </Badge>
+                                            </dd>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <dt className="text-sm ">Domain</dt>
+                                            <dd className="text-sm font-medium flex items-center">
+                                                <Globe className="h-4 w-4 mr-1" />
+                                                <a
+                                                    href={`https://${project.domain}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-blue-600 hover:underline"
+                                                >
+                                                    {project.domain}
+                                                </a>
+                                            </dd>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <dt className="text-sm ">Git Repository</dt>
+                                            <dd className="text-sm font-medium flex items-center">
+                                                <GitBranch className="h-4 w-4 mr-1" />
+                                                <a
+                                                    href={project.gitRepository}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-blue-600 hover:underline"
+                                                >
+                                                    View on GitHub
+                                                </a>
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                </CardContent>
+                            </Card>
+                            <Card>
+                                <CardTitle className="p-6">
+                                    Latest Deployment
+                                </CardTitle>
+                                <CardContent>
+                                    <div className="space-y-2">
+                                        <div className="flex justify-between items-center">
+                                            <Badge variant="outline" className="text-green-600 bg-green-50">
+                                                Ready
+                                            </Badge>
+                                            <span className="text-sm ">Production</span>
+                                        </div>
+                                        <div className="flex justify-between items-center">
+                                            <span className="text-sm font-medium">main</span>
+                                            <span className="text-sm ">2 hours ago</span>
+                                        </div>
+                                        <div className="flex justify-between items-center">
+                                            <span className="text-sm ">abc1234</span>
+                                            <Button variant="outline" size="sm">
+                                                <ExternalLink className="h-4 w-4 mr-2" />
+                                                Visit
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </div>
+                    </TabsContent>
+
+                    <TabsContent value="deployments">
+                        <div className="overflow-hidden shadow-sm sm:rounded-lg">
+                            <ul className="divide-y divide-gray-200">
+                                {recentDeployments.map((deployment) => (
+                                    <li key={deployment.id} className="px-6 py-4">
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center space-x-3">
+                                                <Badge variant={deployment.status === "Ready" ? "default" : "destructive"}>
+                                                    {deployment.status}
+                                                </Badge>
+                                                <span className="text-sm font-medium">{deployment.commit.substring(0, 7)}</span>
+                                                <span className="text-sm ">{deployment.branch}</span>
+                                            </div>
+                                            <div className="flex items-center text-sm ">
+                                                <Clock className="h-4 w-4 mr-1" />
+                                                {deployment.deployedAt}
+                                            </div>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </TabsContent>
+
+                    <TabsContent value="settings">
+                        <div className="p-6 rounded-lg shadow-sm">
+                            <h2 className="text-lg font-semibold mb-4">Project Settings</h2>
+                            <p className="">Project settings would go here.</p>
+                        </div>
+                    </TabsContent>
+                </Tabs>
+            </main>
+        </div>
+    )
+}
+
