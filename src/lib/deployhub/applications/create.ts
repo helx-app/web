@@ -1,3 +1,6 @@
+"use server";
+
+import { deployHubToken, deployHubUri } from '@/lib/config';
 import axios from 'axios';
 
 export interface RequestBody {
@@ -70,10 +73,10 @@ export interface ResponseBody {
     uuid: string;
 }
 
-export async function createProject(requestBody: RequestBody): Promise<ResponseBody> {
-    const response = await axios.post(`${process.env.DEPLOY_HUB_URI}`, requestBody, {
+export async function createApplication(requestBody: RequestBody): Promise<ResponseBody> {
+    const response = await axios.post(`${deployHubUri}/applications/private-deploy-key`, requestBody, {
         headers: {
-            'Authorization': `Bearer ${process.env.DEPLOY_HUB_TOKEN}`,
+            'Authorization': `Bearer ${deployHubToken}`,
             'Content-Type': 'application/json'
         }
     });
