@@ -24,7 +24,7 @@ importers:
         specifier: ^3.22.0
         version: 3.22.0(8dde1cf5a5626a2cf8b220f25517b34f)
       '@payloadcms/storage-s3':
-        specifier: ^3.23.0
+        specifier: ^3.22.0
         version: 3.23.0(payload@3.22.0(graphql@16.10.0)(monaco-editor@0.52.2)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(typescript@5.7.3))
       '@radix-ui/react-dropdown-menu':
         specifier: ^2.1.6
