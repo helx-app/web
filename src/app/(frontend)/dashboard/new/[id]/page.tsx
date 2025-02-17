@@ -27,52 +27,25 @@ import { refreshToken } from "@/lib/github/token"
 import { Card } from "@/components/ui/card"
 import Image from "next/image"
 import Link from "next/link"
+import { getPayload } from "payload"
+import payloadConfig from "@/payload.config"
 
 const formSchema = z.object({
     name: z.string().min(2, {
         message: "Project name must be at least 2 characters."
     }).max(50),
-    repository: z.string()
-        .min(1, {
-            message: "Repository URL is required."
-        }).url(),
-    branch: z.string()
-        .min(1, {
-            message: "Branch is required."
-        }),
-    installCommand: z.string()
-        .min(1, {
-            message: "Install command is required."
-        }),
-    buildCommand: z.string()
-        .min(1, {
-            message: "Build command is required."
-        }),
-    startCommand: z.string()
-        .min(1, {
-            message: "Start command is required."
-        }),
-    port: z.string()
-        .min(1, {
-            message: "Port is required."
-        }),
+    plan: z.string().nonempty(),
 })
 
 export default function NewProjectPage() {
     const { toast } = useToast()
     const [supabase] = useContext(SupabaseContext)
-    const router = useRouter()
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             name: "",
-            repository: "",
-            branch: "",
-            installCommand: "",
-            buildCommand: "",
-            startCommand: "",
-            port: "3000",
+            plan: "",
         },
     })
 
@@ -98,14 +71,68 @@ export default function NewProjectPage() {
         })
     }
 
+    useEffect(() => {
+        (async () => {
+            const payload = await getPayload({
+                config: payloadConfig
+            })
+        })()
+    }, [])
+
     return (
         <div className="min-h-screen">
             <TopNav />
 
             <div className="container max-w-xl py-12 px-4 sm:px-6 lg:px-8">
-                <h1 className="text-3xl font-bold mb-8">Create a New Project</h1>
 
+                <Card className="p-6">
+                    <h1 className="text-3xl font-bold mb-8">Create a New Project</h1>
 
+                    <Form {...form}>
+                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                            <FormField
+                                control={form.control}
+                                name="name"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Username</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="shadcn" {...field} />
+                                        </FormControl>
+                                        <FormDescription>
+                                            This is your public display name.
+                                        </FormDescription>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="plan"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Plan</FormLabel>
+                                        <FormControl>
+                                            <Select {...field}>
+                                                <SelectTrigger>
+                                                    <SelectValue>Select a plan</SelectValue>
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="free">Free</SelectItem>
+                                                    <SelectItem value="pro">Pro</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <Button type="submit" className="w-full">
+                                Create Project
+                            </Button>
+                        </form>
+                    </Form>
+                </Card>
             </div>
         </div>
     )
