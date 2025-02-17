@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 export const Plans: CollectionConfig = {
-    slug: 'payload-plan',
+    slug: 'plan',
     access: {
         read: () => true,
     },
@@ -20,6 +20,23 @@ export const Plans: CollectionConfig = {
             name: 'description',
             type: "textarea",
             required: true,
+        },
+        {
+            name: 'limits',
+            required: true,
+            type: "array",
+            minRows: 1,
+            maxRows: 1,
+            fields: [
+                {
+                    name: 'cpus',
+                    type: "text",
+                },
+                {
+                    name: 'memory',
+                    type: "text",
+                }
+            ]
         }
     ],
 }

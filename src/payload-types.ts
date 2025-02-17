@@ -8,21 +8,21 @@
 
 export interface Config {
   auth: {
-    'payload-users': PayloadUserAuthOperations;
+    users: UserAuthOperations;
   };
   collections: {
-    'payload-users': PayloadUser;
-    'payload-media': PayloadMedia;
-    'payload-plan': PayloadPlan;
+    users: User;
+    media: Media;
+    plan: Plan;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {};
   collectionsSelect: {
-    'payload-users': PayloadUsersSelect<false> | PayloadUsersSelect<true>;
-    'payload-media': PayloadMediaSelect<false> | PayloadMediaSelect<true>;
-    'payload-plan': PayloadPlanSelect<false> | PayloadPlanSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    plan: PlanSelect<false> | PlanSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -33,15 +33,15 @@ export interface Config {
   globals: {};
   globalsSelect: {};
   locale: null;
-  user: PayloadUser & {
-    collection: 'payload-users';
+  user: User & {
+    collection: 'users';
   };
   jobs: {
     tasks: unknown;
     workflows: unknown;
   };
 }
-export interface PayloadUserAuthOperations {
+export interface UserAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -61,9 +61,9 @@ export interface PayloadUserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-users".
+ * via the `definition` "users".
  */
-export interface PayloadUser {
+export interface User {
   id: number;
   updatedAt: string;
   createdAt: string;
@@ -78,9 +78,9 @@ export interface PayloadUser {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-media".
+ * via the `definition` "media".
  */
-export interface PayloadMedia {
+export interface Media {
   id: number;
   alt: string;
   updatedAt: string;
@@ -97,13 +97,18 @@ export interface PayloadMedia {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-plan".
+ * via the `definition` "plan".
  */
-export interface PayloadPlan {
+export interface Plan {
   id: number;
   name: string;
   price: number;
   description: string;
+  limits: {
+    cpus?: string | null;
+    memory?: string | null;
+    id?: string | null;
+  }[];
   updatedAt: string;
   createdAt: string;
 }
@@ -115,21 +120,21 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'payload-users';
-        value: number | PayloadUser;
+        relationTo: 'users';
+        value: number | User;
       } | null)
     | ({
-        relationTo: 'payload-media';
-        value: number | PayloadMedia;
+        relationTo: 'media';
+        value: number | Media;
       } | null)
     | ({
-        relationTo: 'payload-plan';
-        value: number | PayloadPlan;
+        relationTo: 'plan';
+        value: number | Plan;
       } | null);
   globalSlug?: string | null;
   user: {
-    relationTo: 'payload-users';
-    value: number | PayloadUser;
+    relationTo: 'users';
+    value: number | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -141,8 +146,8 @@ export interface PayloadLockedDocument {
 export interface PayloadPreference {
   id: number;
   user: {
-    relationTo: 'payload-users';
-    value: number | PayloadUser;
+    relationTo: 'users';
+    value: number | User;
   };
   key?: string | null;
   value?:
@@ -170,9 +175,9 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-users_select".
+ * via the `definition` "users_select".
  */
-export interface PayloadUsersSelect<T extends boolean = true> {
+export interface UsersSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -185,9 +190,9 @@ export interface PayloadUsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-media_select".
+ * via the `definition` "media_select".
  */
-export interface PayloadMediaSelect<T extends boolean = true> {
+export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -203,12 +208,19 @@ export interface PayloadMediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-plan_select".
+ * via the `definition` "plan_select".
  */
-export interface PayloadPlanSelect<T extends boolean = true> {
+export interface PlanSelect<T extends boolean = true> {
   name?: T;
   price?: T;
   description?: T;
+  limits?:
+    | T
+    | {
+        cpus?: T;
+        memory?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

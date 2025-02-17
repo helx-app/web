@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 export const Media: CollectionConfig = {
-  slug: 'payload-media',
+  slug: 'media',
   access: {
     read: () => true,
   },

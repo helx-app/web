@@ -46,7 +46,7 @@ export default buildConfig({
     payloadCloudPlugin(),
     s3Storage({
       collections: {
-        "payload-media": true
+        "media": true,
       },
       bucket: "payload_media",
       config: {
