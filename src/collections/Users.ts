@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 export const Users: CollectionConfig = {
-  slug: 'payload_users',
+  slug: 'payload-users',
   admin: {
     useAsTitle: 'email',
   },
