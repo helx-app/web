@@ -18,17 +18,11 @@ import {
     FormMessage,
 } from "@/components/ui/form"
 import { SupabaseContext } from "@/context/SupabaseContext"
-import { createApplication } from "@/lib/deployhub/applications/create"
 import { createProject } from "@/lib/deployhub/projects/create"
 import { useToast } from "@/hooks/use-toast"
-import { Label } from "@/components/ui/label"
-import { usePathname, useRouter } from "next/navigation"
-import { refreshToken } from "@/lib/github/token"
 import { Card } from "@/components/ui/card"
-import Image from "next/image"
-import Link from "next/link"
-import { getPayload } from "payload"
-import payloadConfig from "@/payload.config"
+import getPlans from "@/lib/payload/getPlans"
+import { Plan } from "@/payload-types"
 
 const formSchema = z.object({
     name: z.string().min(2, {
@@ -40,6 +34,7 @@ const formSchema = z.object({
 export default function NewProjectPage() {
     const { toast } = useToast()
     const [supabase] = useContext(SupabaseContext)
+    const [plans, setPlans] = useState<Plan[]>([])
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -73,9 +68,9 @@ export default function NewProjectPage() {
 
     useEffect(() => {
         (async () => {
-            const payload = await getPayload({
-                config: payloadConfig
-            })
+            const plans = await getPlans()
+
+            setPlans(plans)
         })()
     }, [])
 
@@ -95,12 +90,12 @@ export default function NewProjectPage() {
                                 name="name"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Username</FormLabel>
+                                        <FormLabel>Project Name</FormLabel>
                                         <FormControl>
-                                            <Input placeholder="shadcn" {...field} />
+                                            <Input placeholder="My cool project xD" {...field} />
                                         </FormControl>
                                         <FormDescription>
-                                            This is your public display name.
+                                            You can change this later.
                                         </FormDescription>
                                         <FormMessage />
                                     </FormItem>
@@ -112,17 +107,20 @@ export default function NewProjectPage() {
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Plan</FormLabel>
-                                        <FormControl>
-                                            <Select {...field}>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue>Select a plan</SelectValue>
+                                                    <SelectValue placeholder="Select a plan" />
                                                 </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="free">Free</SelectItem>
-                                                    <SelectItem value="pro">Pro</SelectItem>
-                                                </SelectContent>
-                                            </Select>
-                                        </FormControl>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {plans.map((plan) => (
+                                                    <SelectItem key={plan.id} value={plan.id.toString()} className="cursor-pointer">
+                                                        {plan.name} - ${plan.price}/month
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
                                         <FormMessage />
                                     </FormItem>
                                 )}
