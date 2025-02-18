@@ -14,6 +14,9 @@ import { Plans } from './collections/Plans'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 import { s3Storage } from '@payloadcms/storage-s3'
+import { Servers } from './collections/Servers'
+import { Services } from './collections/Services'
+import { s3AccessKeyId, s3Bucket, s3Endpoint, s3Region, s3SecretAccessKey } from './lib/config'
 
 export default buildConfig({
   routes: {
@@ -28,7 +31,9 @@ export default buildConfig({
   collections: [
     Users,
     Media,
-    Plans
+    Plans,
+    Servers,
+    Services
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
@@ -48,15 +53,15 @@ export default buildConfig({
       collections: {
         "media": true,
       },
-      bucket: "payload_media",
+      bucket: s3Bucket!,
       config: {
         forcePathStyle: true,
-        endpoint: "https://dagxudqpgwjgdylzmwpu.supabase.co/storage/v1/s3",
+        endpoint: s3Endpoint,
         credentials: {
-          accessKeyId: "7783a958ce31794950ba5bf98f7f9193",
-          secretAccessKey: "7add044a0d464ad5b70188483812a8b28776d5ae5810f81dbabd1ab559d0975e"
+          accessKeyId: s3AccessKeyId!,
+          secretAccessKey: s3SecretAccessKey!
         },
-        region: "us-west-1"
+        region: s3Region
       }
     }),
   ],

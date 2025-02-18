@@ -14,6 +14,8 @@ export interface Config {
     users: User;
     media: Media;
     plan: Plan;
+    server: Server;
+    service: Service;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -23,6 +25,8 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     plan: PlanSelect<false> | PlanSelect<true>;
+    server: ServerSelect<false> | ServerSelect<true>;
+    service: ServiceSelect<false> | ServiceSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -114,6 +118,41 @@ export interface Plan {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "server".
+ */
+export interface Server {
+  id: number;
+  available: boolean;
+  name: string;
+  plan: number | Plan;
+  server_id: string;
+  location: 'EU' | 'Germany' | 'Spain' | 'United Kingdom' | 'United States';
+  specs: {
+    cpus?: string | null;
+    memory?: string | null;
+    id?: string | null;
+  }[];
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "service".
+ */
+export interface Service {
+  id: number;
+  available: boolean;
+  name: string;
+  slug: string;
+  plan: (number | Plan)[];
+  description: string;
+  docs_url: string;
+  icon: number | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
@@ -130,6 +169,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'plan';
         value: number | Plan;
+      } | null)
+    | ({
+        relationTo: 'server';
+        value: number | Server;
+      } | null)
+    | ({
+        relationTo: 'service';
+        value: number | Service;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -221,6 +268,41 @@ export interface PlanSelect<T extends boolean = true> {
         memory?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "server_select".
+ */
+export interface ServerSelect<T extends boolean = true> {
+  available?: T;
+  name?: T;
+  plan?: T;
+  server_id?: T;
+  location?: T;
+  specs?:
+    | T
+    | {
+        cpus?: T;
+        memory?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "service_select".
+ */
+export interface ServiceSelect<T extends boolean = true> {
+  available?: T;
+  name?: T;
+  slug?: T;
+  plan?: T;
+  description?: T;
+  docs_url?: T;
+  icon?: T;
   updatedAt?: T;
   createdAt?: T;
 }
