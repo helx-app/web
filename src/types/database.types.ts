@@ -9,56 +9,32 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      plans: {
-        Row: {
-          created_at: string
-          description: string
-          id: number
-          limits_cpus: string
-          limits_memory: string
-          name: string
-          price: number
-        }
-        Insert: {
-          created_at?: string
-          description: string
-          id?: number
-          limits_cpus: string
-          limits_memory: string
-          name: string
-          price: number
-        }
-        Update: {
-          created_at?: string
-          description?: string
-          id?: number
-          limits_cpus?: string
-          limits_memory?: string
-          name?: string
-          price?: number
-        }
-        Relationships: []
-      }
       projects: {
         Row: {
           created_at: string
           id: number
           name: string
+          plan_id: number | null
           project_id: string
+          server_id: number | null
           user_id: string
         }
         Insert: {
           created_at?: string
           id?: number
           name: string
+          plan_id?: number | null
           project_id: string
+          server_id?: number | null
           user_id: string
         }
         Update: {
           created_at?: string
           id?: number
           name?: string
+          plan_id?: number | null
           project_id?: string
+          server_id?: number | null
           user_id?: string
         }
         Relationships: []
@@ -86,7 +62,6 @@ export type Database = {
           created_at: string
           end_date: string
           id: number
-          plan_id: number
           start_date: string
           status: string
           user_id: string
@@ -95,7 +70,6 @@ export type Database = {
           created_at?: string
           end_date: string
           id?: number
-          plan_id: number
           start_date: string
           status: string
           user_id: string
@@ -104,19 +78,11 @@ export type Database = {
           created_at?: string
           end_date?: string
           id?: number
-          plan_id?: number
           start_date?: string
           status?: string
           user_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "subscriptions_plan_id_fkey"
-            columns: ["plan_id"]
-            isOneToOne: false
-            referencedRelation: "plans"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "subscriptions_status_fkey"
             columns: ["status"]
@@ -128,33 +94,21 @@ export type Database = {
       }
       user_details: {
         Row: {
-          access_token: string | null
-          access_token_expires_in: string | null
           created_at: string
           full_name: string | null
           id: number
-          refresh_token: string | null
-          refresh_token_expires_in: string | null
           user_id: string | null
         }
         Insert: {
-          access_token?: string | null
-          access_token_expires_in?: string | null
           created_at?: string
           full_name?: string | null
           id?: number
-          refresh_token?: string | null
-          refresh_token_expires_in?: string | null
           user_id?: string | null
         }
         Update: {
-          access_token?: string | null
-          access_token_expires_in?: string | null
           created_at?: string
           full_name?: string | null
           id?: number
-          refresh_token?: string | null
-          refresh_token_expires_in?: string | null
           user_id?: string | null
         }
         Relationships: []

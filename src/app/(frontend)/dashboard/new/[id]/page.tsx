@@ -22,25 +22,36 @@ import { createProject } from "@/lib/deployhub/projects/create"
 import { useToast } from "@/hooks/use-toast"
 import { Card } from "@/components/ui/card"
 import getPlans from "@/lib/payload/getPlans"
-import { Plan } from "@/payload-types"
+import { Plan, Server } from "@/payload-types"
+import getServers from "@/lib/payload/getServers"
+import { createService } from "@/lib/deployhub/services/create"
+import { useParams, useRouter } from "next/navigation"
 
 const formSchema = z.object({
     name: z.string().min(2, {
         message: "Project name must be at least 2 characters."
     }).max(50),
-    plan: z.string().nonempty(),
+    plan: z.string().nonempty({
+        message: "Please select a plan."
+    }),
+    location: z.string().nonempty({
+        message: "Please select a location."
+    }),
 })
 
 export default function NewProjectPage() {
     const { toast } = useToast()
     const [supabase] = useContext(SupabaseContext)
     const [plans, setPlans] = useState<Plan[]>([])
+    const [servers, setServers] = useState<Server[]>([])
+    const params = useParams() as { id: string }
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             name: "",
             plan: "",
+            location: ""
         },
     })
 
@@ -63,14 +74,28 @@ export default function NewProjectPage() {
             name: values.name,
             user_id: user?.data.user?.id,
             project_id: project.uuid,
+            plan_id: parseInt(values.plan),
+            server_id: parseInt(values.location),
+        })
+
+        const server = servers.find((server) => server.id === parseInt(values.location))
+
+        await createService({
+            environment_name: "production",
+            project_uuid: project.uuid,
+            server_uuid: server?.server_id.toString()!,
+            type: params.id.toLowerCase(),
+            instant_deploy: true,
         })
     }
 
     useEffect(() => {
         (async () => {
             const plans = await getPlans()
-
             setPlans(plans)
+
+            const servers = await getServers()
+            setServers(servers)
         })()
     }, [])
 
@@ -107,7 +132,7 @@ export default function NewProjectPage() {
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Plan</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={plans.length === 0}>
                                             <FormControl>
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Select a plan" />
@@ -117,6 +142,30 @@ export default function NewProjectPage() {
                                                 {plans.map((plan) => (
                                                     <SelectItem key={plan.id} value={plan.id.toString()} className="cursor-pointer">
                                                         {plan.name} - ${plan.price}/month
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="location"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Location</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={servers.length === 0}>
+                                            <FormControl>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select a location" />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {servers.map((server) => (
+                                                    <SelectItem key={server.id} value={server.id.toString()} className="cursor-pointer">
+                                                        {server.name}
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>

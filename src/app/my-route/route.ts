@@ -7,7 +7,7 @@ export const GET = async () => {
   })
 
   const data = await payload.find({
-    collection: 'payload_users',
+    collection: 'users',
   })
 
   return Response.json(data)
