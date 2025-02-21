@@ -5,38 +5,52 @@ import Link from "next/link"
 import { ProjectCard } from "@/components/dashboard/project-card"
 import { Button } from "@/components/ui/button"
 import { Plus } from "lucide-react"
-
-const projects = [
-    {
-        id: "1",
-        name: "Blog",
-        description: "A simple blog built with Next.js and MDX",
-        domain: "blog.example.com",
-        status: "Production" as const,
-        lastDeployed: "2 hours ago",
-        framework: "Next.js",
-    },
-    {
-        id: "2",
-        name: "E-commerce",
-        description: "An online store using Next.js and Stripe",
-        domain: "shop.example.com",
-        status: "Development" as const,
-        lastDeployed: "3 days ago",
-        framework: "Next.js",
-    },
-    {
-        id: "3",
-        name: "Portfolio",
-        description: "Personal portfolio website",
-        domain: "johndoe.com",
-        status: "Production" as const,
-        lastDeployed: "1 week ago",
-        framework: "React",
-    },
-]
+import { useContext, useEffect, useState } from "react"
+import { SupabaseContext } from "@/context/SupabaseContext"
+import { useToast } from "@/hooks/use-toast"
+import { Tables } from "@/types/database.types"
+import getServices from "@/lib/payload/getServices"
+import { Media, Service } from "@/payload-types"
+import { PostgrestError } from "@supabase/supabase-js"
 
 export default function DashboardPage() {
+    const [supabase] = useContext(SupabaseContext)
+    const { toast } = useToast()
+    const [projects, setProjects] = useState<Tables<"projects">[] | []>([])
+    const [plans, setPlans] = useState<Tables<{ schema: 'payload' }, 'plan'>[] | []>([])
+    const [services, setServices] = useState<Service[] | []>([])
+    const [loaded, setLoaded] = useState(false)
+
+    useEffect(() => {
+        if (!supabase) return
+
+        const fetchData = async () => {
+            try {
+                const [{ data: projectData, error: projectError }, { data: planData, error: planError }, servicesData] = await Promise.all([
+                    supabase.from("projects").select(),
+                    supabase.schema("payload").from("plan").select(),
+                    getServices()
+                ])
+
+                if (projectError) throw projectError
+                if (planError) throw planError
+
+                setProjects(projectData)
+                setPlans(planData)
+                setServices(servicesData)
+            } catch (error: PostgrestError | any) {
+                toast({
+                    title: "Error",
+                    description: error.message,
+                })
+            } finally {
+                setLoaded(true)
+            }
+        }
+
+        fetchData()
+    }, [supabase])
+
     return (
         <div className="flex flex-col min-h-screen">
             <TopNav />
@@ -51,9 +65,21 @@ export default function DashboardPage() {
                     </Link>
                 </div>
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {projects.map((project) => (
-                        <ProjectCard key={project.id} {...project} />
-                    ))}
+                    {loaded ? projects.map((project) => (
+                        <ProjectCard
+                            key={project.id}
+                            createdAt={project.created_at}
+                            description={services.find((service) => service.id === project.service_id)?.description!}
+                            domain=""
+                            icon={services.length > 0 ? (services.find((service) => service.id === project.service_id)?.icon as Media).url! : ""}
+                            framework={services.find((service) => service.id === project.service_id)?.name!}
+                            id={project.id.toString()}
+                            name={project.name}
+                            status={plans.find((plan) => plan.id === project.plan_id)?.name!}
+                        />
+                    )) : (
+                        <p>Loading...</p>
+                    )}
                 </div>
             </main>
         </div>

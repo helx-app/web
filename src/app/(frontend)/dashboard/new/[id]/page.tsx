@@ -22,10 +22,11 @@ import { createProject } from "@/lib/deployhub/projects/create"
 import { useToast } from "@/hooks/use-toast"
 import { Card } from "@/components/ui/card"
 import getPlans from "@/lib/payload/getPlans"
-import { Plan, Server } from "@/payload-types"
+import { Plan, Server, Service } from "@/payload-types"
 import getServers from "@/lib/payload/getServers"
 import { createService } from "@/lib/deployhub/services/create"
 import { useParams, useRouter } from "next/navigation"
+import { getServiceBySlug } from "@/lib/payload/getServices"
 
 const formSchema = z.object({
     name: z.string().min(2, {
@@ -45,6 +46,8 @@ export default function NewProjectPage() {
     const [plans, setPlans] = useState<Plan[]>([])
     const [servers, setServers] = useState<Server[]>([])
     const params = useParams() as { id: string }
+    const [serviceData, setServiceData] = useState<Service | null>(null)
+    const router = useRouter()
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -54,6 +57,18 @@ export default function NewProjectPage() {
             location: ""
         },
     })
+
+    useEffect(() => {
+        (async () => {
+            const service = await getServiceBySlug(params.id)
+
+            if (!service) {
+                return router.push("/dashboard")
+            }
+
+            setServiceData(service)
+        })()
+    }, [])
 
     async function onSubmit(values: z.infer<typeof formSchema>) {
         const user = await supabase?.auth.getUser()
@@ -66,8 +81,8 @@ export default function NewProjectPage() {
         }
 
         const project = await createProject({
-            name: `${values.name} - ${user?.data.user?.id}`,
-            description: "",
+            name: `${values.name}`,
+            description: `User ID: ${user?.data.user?.id}`,
         })
 
         await supabase?.from("projects").insert({
@@ -76,6 +91,7 @@ export default function NewProjectPage() {
             project_id: project.uuid,
             plan_id: parseInt(values.plan),
             server_id: parseInt(values.location),
+            service_id: serviceData?.id!,
         })
 
         const server = servers.find((server) => server.id === parseInt(values.location))
@@ -164,7 +180,7 @@ export default function NewProjectPage() {
                                             </FormControl>
                                             <SelectContent>
                                                 {servers.map((server) => (
-                                                    <SelectItem key={server.id} value={server.id.toString()} className="cursor-pointer">
+                                                    <SelectItem key={server.id} value={server.id.toString()} className="cursor-pointer" disabled={!server.available}>
                                                         {server.name}
                                                     </SelectItem>
                                                 ))}

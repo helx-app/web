@@ -15,7 +15,6 @@ export default function NewProjectPage() {
         (async () => {
             const services = await getServices()
             setServices(services)
-            console.log(services)
         })()
     }, [])
 
@@ -27,7 +26,7 @@ export default function NewProjectPage() {
                 <h1 className="text-3xl font-bold mb-8">Create a New Project</h1>
 
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {services.map((service, index) => (
+                    {services.filter(service => service.available).map((service, index) => (
                         <Link href={`/dashboard/new/${service.slug}`} key={index}>
                             <Card className="p-4 flex gap-x-3 items-center cursor-pointer group">
                                 <Image src={(service.icon as Media).url!} width={300} height={300} alt="" className="size-16 filter grayscale group-hover:grayscale-0 transition-all opacity-20 group-hover:opacity-100" />
