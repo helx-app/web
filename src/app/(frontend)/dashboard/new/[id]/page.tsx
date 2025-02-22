@@ -103,6 +103,8 @@ export default function NewProjectPage() {
             type: params.id.toLowerCase(),
             instant_deploy: true,
         })
+
+        router.push("/dashboard")
     }
 
     useEffect(() => {

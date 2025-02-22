@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useContext, useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, GitBranch, Globe, Clock, MoreVertical, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Card, CardContent, CardTitle } from "@/components/ui/card"
 import { TopNav } from "@/components/dashboard/top-nav"
+import { Tables } from "@/types/database.types"
+import { SupabaseContext } from "@/context/SupabaseContext"
 
 // Mock data for the project
 const project = {
@@ -37,6 +39,39 @@ const recentDeployments = [
 
 export default function ProjectPage({ params }: { params: { id: string } }) {
     const [activeTab, setActiveTab] = useState("overview")
+    const [project, setProject] = useState<Tables<"projects"> | null>(null)
+    const [supabase] = useContext(SupabaseContext)
+    const [plans, setPlans] = useState<Tables<{ schema: 'payload' }, 'plan'>[] | []>([])
+
+    useEffect(() => {
+        if (!supabase) return
+
+
+        const fetch = async () => {
+            const [{ data: projectData }, { data: planData }] = await Promise.all([
+                supabase.from("projects")
+                    .select()
+                    .eq("id", parseInt(params.id))
+                    .single(),
+                supabase
+                    .schema("payload")
+                    .from("plan")
+                    .select(),
+            ])
+
+            setProject(projectData)
+            setPlans(planData!)
+        }
+
+        fetch()
+            .then(() => {
+                console.log(project)
+            })
+    }, [supabase])
+
+    if (!project) {
+        return <div>Loading...</div>
+    }
 
     return (
         <div className="min-h-screen">
@@ -47,8 +82,8 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
                     <div className="flex items-center justify-between">
                         <div className="flex items-center">
                             <h1 className="text-3xl font-bold">{project.name}</h1>
-                            <Badge variant={project.status === "Production" ? "default" : "secondary"} className="ml-2">
-                                {project.status}
+                            <Badge variant={plans.find(p => p.id === project.plan_id)!.name === "Free" ? "secondary" : "default"} className="ml-2">
+                                {plans.find(p => p.id === project.plan_id)!.name}
                             </Badge>
                         </div>
                         <div className="flex items-center space-x-4">
@@ -90,14 +125,14 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
                                     <dl className="space-y-2">
                                         <div className="flex justify-between">
                                             <dt className="text-sm ">Framework</dt>
-                                            <dd className="text-sm font-medium">{project.framework}</dd>
+                                            <dd className="text-sm font-medium">{ }</dd>
                                         </div>
                                         <div className="flex justify-between">
                                             <dt className="text-sm ">Status</dt>
                                             <dd>
-                                                <Badge variant={project.status === "Production" ? "default" : "secondary"}>
+                                                {/* <Badge variant={project.status === "Production" ? "default" : "secondary"}>
                                                     {project.status}
-                                                </Badge>
+                                                </Badge> */}
                                             </dd>
                                         </div>
                                         <div className="flex justify-between">
@@ -105,12 +140,12 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
                                             <dd className="text-sm font-medium flex items-center">
                                                 <Globe className="h-4 w-4 mr-1" />
                                                 <a
-                                                    href={`https://${project.domain}`}
+                                                    href={`https://`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="text-blue-600 hover:underline"
                                                 >
-                                                    {project.domain}
+                                                    {/* {project.domain} */}
                                                 </a>
                                             </dd>
                                         </div>
@@ -119,7 +154,7 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
                                             <dd className="text-sm font-medium flex items-center">
                                                 <GitBranch className="h-4 w-4 mr-1" />
                                                 <a
-                                                    href={project.gitRepository}
+                                                    href={project.id.toString()}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="text-blue-600 hover:underline"
