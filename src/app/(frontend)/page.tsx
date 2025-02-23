@@ -15,7 +15,22 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { horizontalLoop } from "@/lib/gsap/seamlessLoop";
 
+
 export default function Home() {
+  const servicesIcon = [
+    'Home-Assistant.png', 'chatwoot-botpress-bridge.png', 'flagsmith.png', 'imagor-local.png', 'offen-local-docker-backup.png',
+    'ackee.png', 'chatwoot.png', 'flaresolverr.png', 'ombi.png',
+    'activepieces.png', 'checkmk.png', 'focalboard.png', 'imgproxy.png', 'onlyoffice-documentserver.png',
+    'actual.png', 'cockpit.png', 'ghostfolio.png', 'immich.png', 'openspeedtest.png',
+    'affine.png', 'directus-mysql-redis.png', 'gitea.png', 'joomla.png', 'openvscode-server.png',
+    'appsmith.png', 'docmost.png', 'grafana.png', 'joplin.png', 'organizr.png',
+    'appwrite.png', 'evolution-api.png', 'hedgedoc.png', 'jupyter-tensorflow.png', 'outline.png',
+    'authentik.png', 'excalidraw.png', 'heimdall.png', 'kanboard-sqlite.png', 'overseerr.png',
+    'btcpayserver.png', 'fider.png', 'homarr.png', 'node-red.png', 'owncast.png',
+    'cachet.png', 'filebrowser.png', 'homepage.png', 'ntfy.png', 'papercups.png',
+    'calcom.png', 'filezilla.png', 'humhub.png', 'offen-docker-backup.png'
+  ];
+
   const [services, setServices] = useState<Service[] | []>([])
   const [supabase] = useContext(SupabaseContext)
 
@@ -34,10 +49,19 @@ export default function Home() {
   if (!services) return null
 
   useGSAP(() => {
-    const service = gsap.utils.toArray(".services")
+    const service1 = gsap.utils.toArray(".services1")
 
-    horizontalLoop(service, {
+    horizontalLoop(service1, {
+      repeat: -1,
+      speed: .8
+    })
 
+    const service2 = gsap.utils.toArray(".services2")
+
+    horizontalLoop(service2, {
+      repeat: -1,
+      reversed: true,
+      speed: .8
     })
   })
 
@@ -76,7 +100,7 @@ export default function Home() {
           Deploy your favorite “self-hosting” applications should be easy
         </h2>
         <p className="text-center mt-5 w-1/2 mx-auto">
-          Click, click, click, and you're done. No more fiddling with configurations, no more setting vps. Just click and go.
+          Click, click, click, and you're done. No more fiddling with configurations, no more setting VPS. Just click and go.
         </p>
 
         <div className="mt-20 grid md:grid-cols-3 gap-5">
@@ -110,8 +134,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mt-40">
-        <div className="container">
+      <section className="mt-40 container">
+        <div className="">
           <h2 className="text-5xl font-light">
             Support many “self-hosting” applications
           </h2>
@@ -120,100 +144,45 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="mt-10 flex gap-x-5 items-center overflow-x- w-screen">
-          <Image
-            className="services"
-            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
-            alt={"a"}
-            width={100}
-            height={100}
-          />
-          <Image
-            className="services"
-            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
-            alt={"a"}
-            width={100}
-            height={100}
-          />
-          <Image
-            className="services"
-            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
-            alt={"a"}
-            width={100}
-            height={100}
-          />
-          <Image
-            className="services"
-            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
-            alt={"a"}
-            width={100}
-            height={100}
-          />
-          <Image
-            className="services"
-            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
-            alt={"a"}
-            width={100}
-            height={100}
-          />
-          <Image
-            className="services"
-            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
-            alt={"a"}
-            width={100}
-            height={100}
-          />
-          <Image
-            className="services"
-            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
-            alt={"a"}
-            width={100}
-            height={100}
-          />
-          <Image
-            className="services"
-            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
-            alt={"a"}
-            width={100}
-            height={100}
-          />
-          <Image
-            className="services"
-            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
-            alt={"a"}
-            width={100}
-            height={100}
-          />
-          <Image
-            className="services"
-            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
-            alt={"a"}
-            width={100}
-            height={100}
-          />
-          <Image
-            className="services"
-            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
-            alt={"a"}
-            width={100}
-            height={100}
-          />
-          <Image
-            className="services"
-            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
-            alt={"a"}
-            width={100}
-            height={100}
-          />
+        <div className="mt-10 flex items-center *:px-3 overflow-x-clip w-full relative">
+          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-black via-transparent to-black z-10" />
+          {
+            servicesIcon.map((url) => (
+              <Image
+                key={url}
+                className="services1 opacity-70"
+                src={`/icons/${url}`}
+                alt={""}
+                width={100}
+                height={100}
+              />
+            ))
+          }
+        </div>
+
+        <div className="mt-10 flex items-center *:px-3 overflow-x-clip w-full relative">
+          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-black via-transparent to-black z-10" />
+          {
+            servicesIcon.map((url) => (
+              <Image
+                key={url}
+                className="services2 opacity-70"
+                src={`/icons/${url}`}
+                alt={""}
+                width={100}
+                height={100}
+              />
+            ))
+          }
         </div>
       </section>
 
       <section className="mt-40 container">
         <h2 className="text-5xl font-light text-right">
-          Remove the limit of your “things”
+          Remove the limit of your “self-hosting”
         </h2>
         <p className="mt-5 md:w-1/2 text-right ml-auto">
-          With Helx, your deployments evolve without limits. Scale effortlessly, adapt seamlessly, and grow infinitely—because a true helix never stops.
+          With Helx, you can deploy your projects without any restrictions. Scale freely, build endlessly.
         </p>
 
         <div className="mt-10 grid md:grid-cols-4 gap-10">
@@ -259,10 +228,10 @@ export default function Home() {
       <section className="mt-40 container flex items-center justify-center">
         <div className="flex flex-col items-center">
           <h2 className="text-5xl font-light text-center">
-            Ready to launch your “things” without limits?
+            Ready to launch your “self-hosting” applications without limits?
           </h2>
-          <p className="text-center mt-5">
-            Deploy your projects effortlessly. No hassle, no waiting—just click, launch, and scale.
+          <p className="text-center mt-5 max-w-xl">
+            Deploy your self-hosted applications with ease. No more fiddling with configurations, no more setting up VPS. Just click and go.
           </p>
           <Button className="mt-5">
             Start Deploying

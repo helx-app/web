@@ -8,7 +8,7 @@ export default function Footer() {
                             Helx
                         </h3>
                         <p className="mt-5">
-                            Helx is a platform that allows you to deploy your projects without any restrictions. Scale freely, build endlessly.
+                            Helx is a platform that allows you to deploy your self-hosted applications without any restrictions. Scale freely, build endlessly.
                         </p>
                     </div>
                     <div className="lg:border-r border-white/30">
