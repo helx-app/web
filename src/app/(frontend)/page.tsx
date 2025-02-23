@@ -205,13 +205,6 @@ export default function Home() {
             width={100}
             height={100}
           />
-          <Image
-            className="services"
-            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
-            alt={"a"}
-            width={100}
-            height={100}
-          />
         </div>
       </section>
 
