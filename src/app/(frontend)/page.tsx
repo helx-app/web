@@ -67,6 +67,14 @@ export default function Home() {
 
   return (
     <main className="font-ibmPlexSerif">
+      <header className="w-full bg-primary">
+        <div className="container py-4">
+          <p className="text-center">
+            Helx is under development. This is a preview of the upcoming Helx platform.
+          </p>
+        </div>
+      </header>
+
       <section className="relative min-h-screen">
         <div className="absolute inset-0 overflow-hidden">
           <Aurora colorStops={["#cb1a41", "", "#cb1a41"]} amplitude={.5} speed={1.5} />
