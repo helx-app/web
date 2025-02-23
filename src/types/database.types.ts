@@ -519,6 +519,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      domains: {
+        Row: {
+          created_at: string
+          id: number
+          project_id: number | null
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          project_id?: number | null
+          url: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          project_id?: number | null
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "domains_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           created_at: string

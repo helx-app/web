@@ -2,7 +2,7 @@
 
 import { useContext, useEffect, useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, GitBranch, Globe, Clock, MoreVertical, ExternalLink } from "lucide-react"
+import { ArrowLeft, GitBranch, Globe, Clock, MoreVertical, ExternalLink, LinkIcon, ArrowUpRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -18,17 +18,9 @@ import { Card, CardContent, CardTitle } from "@/components/ui/card"
 import { TopNav } from "@/components/dashboard/top-nav"
 import { Tables } from "@/types/database.types"
 import { SupabaseContext } from "@/context/SupabaseContext"
-
-// Mock data for the project
-const project = {
-    id: "1",
-    name: "My Awesome Project",
-    framework: "Next.js",
-    status: "Production",
-    domain: "awesome-project.vercel.app",
-    lastDeployed: "2 hours ago",
-    gitRepository: "https://github.com/username/awesome-project",
-}
+import { useParams } from "next/navigation"
+import { Select, SelectContent, SelectTrigger } from "@/components/ui/select"
+import { SelectValue } from "@radix-ui/react-select"
 
 // Mock data for recent deployments
 const recentDeployments = [
@@ -37,18 +29,26 @@ const recentDeployments = [
     { id: "3", status: "Ready", commit: "ghi9012", branch: "main", deployedAt: "3 days ago" },
 ]
 
-export default function ProjectPage({ params }: { params: { id: string } }) {
+export default function ProjectPage() {
+    const params = useParams() as { id: string }
     const [activeTab, setActiveTab] = useState("overview")
     const [project, setProject] = useState<Tables<"projects"> | null>(null)
     const [supabase] = useContext(SupabaseContext)
     const [plans, setPlans] = useState<Tables<{ schema: 'payload' }, 'plan'>[] | []>([])
+    const [services, setServices] = useState<Tables<{ schema: 'payload' }, 'service'>[] | []>([])
+    const [loaded, setLoaded] = useState(false)
+    const [domains, setDomains] = useState<Tables<"domains">[] | []>([])
 
     useEffect(() => {
         if (!supabase) return
 
-
         const fetch = async () => {
-            const [{ data: projectData }, { data: planData }] = await Promise.all([
+            const [
+                { data: projectData },
+                { data: planData },
+                { data: serviceData },
+                { data: domainData }
+            ] = await Promise.all([
                 supabase.from("projects")
                     .select()
                     .eq("id", parseInt(params.id))
@@ -57,19 +57,35 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
                     .schema("payload")
                     .from("plan")
                     .select(),
+                supabase
+                    .schema("payload")
+                    .from("service")
+                    .select(),
+                supabase
+                    .from("domains")
+                    .select()
+                    .eq("project_id", parseInt(params.id))
             ])
 
             setProject(projectData)
             setPlans(planData!)
+            setServices(serviceData!)
+            setDomains(domainData!)
         }
 
         fetch()
             .then(() => {
                 console.log(project)
             })
+            .catch((error) => {
+                console.error(error)
+            })
+            .finally(() => {
+                setLoaded(true)
+            })
     }, [supabase])
 
-    if (!project) {
+    if (!loaded) {
         return <div>Loading...</div>
     }
 
@@ -81,13 +97,18 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
                 <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center">
-                            <h1 className="text-3xl font-bold">{project.name}</h1>
-                            <Badge variant={plans.find(p => p.id === project.plan_id)!.name === "Free" ? "secondary" : "default"} className="ml-2">
-                                {plans.find(p => p.id === project.plan_id)!.name}
+                            <h1 className="text-3xl font-bold">{project!.name}</h1>
+                            <Badge variant={plans.find(p => p.id === project!.plan_id)!.name === "Free" ? "secondary" : "default"} className="ml-2">
+                                {plans.find(p => p.id === project!.plan_id)!.name}
                             </Badge>
                         </div>
                         <div className="flex items-center space-x-4">
-                            <Button variant="outline">Visit</Button>
+                            <Link href={domains[0].url} target="blank">
+                                <Button variant="outline" className="flex items-center gap-x-2">
+                                    <ExternalLink className="h-4 w-4" />
+                                    Visit
+                                </Button>
+                            </Link>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button variant="outline" size="icon">
@@ -124,8 +145,12 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
                                 <CardContent>
                                     <dl className="space-y-2">
                                         <div className="flex justify-between">
-                                            <dt className="text-sm ">Framework</dt>
-                                            <dd className="text-sm font-medium">{ }</dd>
+                                            <dt className="text-sm ">Application</dt>
+                                            <dd className="text-sm font-medium">
+                                                {
+                                                    services.find(s => s.id === project!.service_id)!.name
+                                                }
+                                            </dd>
                                         </div>
                                         <div className="flex justify-between">
                                             <dt className="text-sm ">Status</dt>
@@ -139,28 +164,29 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
                                             <dt className="text-sm ">Domain</dt>
                                             <dd className="text-sm font-medium flex items-center">
                                                 <Globe className="h-4 w-4 mr-1" />
-                                                <a
-                                                    href={`https://`}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="text-blue-600 hover:underline"
-                                                >
-                                                    {/* {project.domain} */}
-                                                </a>
+                                                <DropdownMenu>
+                                                    <DropdownMenuTrigger>
+                                                        Open
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent>
+                                                        {domains.map((domain) => (
+                                                            <DropdownMenuItem key={domain.id}>
+                                                                <Link target="blank" href={domain.url}>
+                                                                    {domain.url}
+                                                                </Link>
+                                                            </DropdownMenuItem>
+                                                        ))}
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
                                             </dd>
                                         </div>
                                         <div className="flex justify-between">
-                                            <dt className="text-sm ">Git Repository</dt>
+                                            <dt className="text-sm ">Documentation</dt>
                                             <dd className="text-sm font-medium flex items-center">
-                                                <GitBranch className="h-4 w-4 mr-1" />
-                                                <a
-                                                    href={project.id.toString()}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="text-blue-600 hover:underline"
-                                                >
-                                                    View on GitHub
-                                                </a>
+                                                <LinkIcon className="h-4 w-4 mr-1" />
+                                                <Link target="blank" href={services.find(s => s.id === project!.service_id)!.docs_url}>
+                                                    {services.find(s => s.id === project!.service_id)!.docs_url}
+                                                </Link>
                                             </dd>
                                         </div>
                                     </dl>

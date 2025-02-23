@@ -5,8 +5,42 @@ import SpotlightCard from "@/components/SpotlightCard/SpotlightCard";
 import { Button } from "@/components/ui/button";
 import { ChartColumnIcon, CheckCircleIcon, CodeIcon, DatabaseIcon, GitBranchIcon, LayersIcon, UserIcon } from "lucide-react";
 import Footer from "@/components/sections/Footer";
+import { useContext, useEffect, useState } from "react";
+import { Tables } from "@/types/database.types";
+import { SupabaseContext } from "@/context/SupabaseContext";
+import Image from "next/image";
+import getServices from "@/lib/payload/getServices";
+import { Media, Service } from "@/payload-types";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { horizontalLoop } from "@/lib/gsap/seamlessLoop";
 
 export default function Home() {
+  const [services, setServices] = useState<Service[] | []>([])
+  const [supabase] = useContext(SupabaseContext)
+
+  useEffect(() => {
+    if (!supabase) return
+
+    const fetch = async () => {
+      const ser = await getServices()
+      setServices(ser)
+      console.log(ser)
+    }
+
+    fetch()
+  }, [supabase])
+
+  if (!services) return null
+
+  useGSAP(() => {
+    const service = gsap.utils.toArray(".services")
+
+    horizontalLoop(service, {
+
+    })
+  })
+
   return (
     <main className="font-ibmPlexSerif">
       <section className="relative min-h-screen">
@@ -15,10 +49,12 @@ export default function Home() {
         </div>
         <div className="container min-h-screen relative pt-40">
           <div className="flex flex-col items-center">
-            <h1 className="font-light text-5xl text-center w-3/4 mx-auto">
-              Launch Your “Things” with Effortless Deployment
+            <h1 className="font-light text-5xl text-center max-w-xl mx-auto">
+              Deploy your “self-host” app without the hassle of self-hosting
             </h1>
-            <p className="text-center mt-10">From development to production in just a few clicks.</p>
+            <p className="text-center mt-10 max-w-md">
+              Helx is a platform that allows you to deploy your self-hosted applications without the hassle of self-hosting. Just click, deploy, and go.
+            </p>
 
             <div className="mt-10 flex gap-x-5">
               <Button>
@@ -37,10 +73,10 @@ export default function Home() {
 
       <section className="mt-40 container">
         <h2 className="text-5xl font-light text-center">
-          Deploy your favorite “things” should be easy
+          Deploy your favorite “self-hosting” applications should be easy
         </h2>
         <p className="text-center mt-5 w-1/2 mx-auto">
-          Click, click, click, and you're done. No more fiddling with configurations, no more waiting for hours for your deployment to finish. Just click and go.
+          Click, click, click, and you're done. No more fiddling with configurations, no more setting vps. Just click and go.
         </p>
 
         <div className="mt-20 grid md:grid-cols-3 gap-5">
@@ -74,33 +110,108 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mt-40 container">
-        <h2 className="text-5xl font-light">
-          Or bring your own “things”
-        </h2>
-        <p className="mt-5 md:w-1/2">
-          Already have your own setup? No problem. Bring your favorite tools, frameworks, or services, and deploy them effortlessly—just click and go.
-        </p>
+      <section className="mt-40">
+        <div className="container">
+          <h2 className="text-5xl font-light">
+            Support many “self-hosting” applications
+          </h2>
+          <p className="mt-5 md:w-1/2">
+            Helx supports a wide range of self-hosting applications, so you can deploy your favorite apps with ease.
+          </p>
+        </div>
 
-        <div className="mt-10 flex flex-col gap-y-5">
-          <div className="flex gap-x-3 items-center">
-            <CheckCircleIcon size={50} className="inline-block size-10 stroke-primary" strokeWidth={1} />
-            <p className="text-xl">
-              Docker support
-            </p>
-          </div>
-          <div className="flex gap-x-3 items-center">
-            <CheckCircleIcon size={50} className="inline-block size-10 stroke-primary" strokeWidth={1} />
-            <p className="text-xl">
-              Private/Public GitHub repositories
-            </p>
-          </div>
-          <div className="flex gap-x-3 items-center">
-            <CheckCircleIcon size={50} className="inline-block size-10 stroke-primary" strokeWidth={1} />
-            <p className="text-xl">
-              Docker image registry
-            </p>
-          </div>
+        <div className="mt-10 flex gap-x-5 items-center overflow-x- w-screen">
+          <Image
+            className="services"
+            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
+            alt={"a"}
+            width={100}
+            height={100}
+          />
+          <Image
+            className="services"
+            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
+            alt={"a"}
+            width={100}
+            height={100}
+          />
+          <Image
+            className="services"
+            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
+            alt={"a"}
+            width={100}
+            height={100}
+          />
+          <Image
+            className="services"
+            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
+            alt={"a"}
+            width={100}
+            height={100}
+          />
+          <Image
+            className="services"
+            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
+            alt={"a"}
+            width={100}
+            height={100}
+          />
+          <Image
+            className="services"
+            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
+            alt={"a"}
+            width={100}
+            height={100}
+          />
+          <Image
+            className="services"
+            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
+            alt={"a"}
+            width={100}
+            height={100}
+          />
+          <Image
+            className="services"
+            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
+            alt={"a"}
+            width={100}
+            height={100}
+          />
+          <Image
+            className="services"
+            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
+            alt={"a"}
+            width={100}
+            height={100}
+          />
+          <Image
+            className="services"
+            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
+            alt={"a"}
+            width={100}
+            height={100}
+          />
+          <Image
+            className="services"
+            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
+            alt={"a"}
+            width={100}
+            height={100}
+          />
+          <Image
+            className="services"
+            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
+            alt={"a"}
+            width={100}
+            height={100}
+          />
+          <Image
+            className="services"
+            src={"/api/media/file/WhatsApp%20Image%202024-11-21%20at%2011.39.43%20PM%20(2)-1.jpeg"}
+            alt={"a"}
+            width={100}
+            height={100}
+          />
         </div>
       </section>
 
