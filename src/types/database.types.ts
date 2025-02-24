@@ -522,20 +522,20 @@ export type Database = {
       domains: {
         Row: {
           created_at: string
-          id: number
-          project_id: number | null
+          id: string
+          project_id: string
           url: string
         }
         Insert: {
           created_at?: string
-          id?: number
-          project_id?: number | null
+          id?: string
+          project_id: string
           url: string
         }
         Update: {
           created_at?: string
-          id?: number
-          project_id?: number | null
+          id?: string
+          project_id?: string
           url?: string
         }
         Relationships: [
@@ -551,7 +551,7 @@ export type Database = {
       projects: {
         Row: {
           created_at: string
-          id: number
+          id: string
           name: string
           plan_id: number
           project_id: string
@@ -561,7 +561,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
-          id?: number
+          id?: string
           name: string
           plan_id: number
           project_id: string
@@ -571,7 +571,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          id?: number
+          id?: string
           name?: string
           plan_id?: number
           project_id?: string
@@ -584,17 +584,17 @@ export type Database = {
       subscription_statuses: {
         Row: {
           created_at: string
-          id: number
+          id: string
           status: string
         }
         Insert: {
           created_at?: string
-          id?: number
+          id?: string
           status: string
         }
         Update: {
           created_at?: string
-          id?: number
+          id?: string
           status?: string
         }
         Relationships: []
@@ -638,19 +638,19 @@ export type Database = {
         Row: {
           created_at: string
           full_name: string | null
-          id: number
+          id: string
           user_id: string | null
         }
         Insert: {
           created_at?: string
           full_name?: string | null
-          id?: number
+          id?: string
           user_id?: string | null
         }
         Update: {
           created_at?: string
           full_name?: string | null
-          id?: number
+          id?: string
           user_id?: string | null
         }
         Relationships: []
