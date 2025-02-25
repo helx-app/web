@@ -14,6 +14,7 @@ import { Media, Service } from "@/payload-types";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { horizontalLoop } from "@/lib/gsap/seamlessLoop";
+import { Navbar } from "@/components/navbar";
 
 
 export default function Home() {
@@ -67,7 +68,7 @@ export default function Home() {
 
   return (
     <main className="font-ibmPlexSerif">
-      <header className="w-full bg-primary">
+      <header className="w-full bg-primary relative">
         <div className="container py-4">
           <p className="text-center">
             Helx is under development. This is a preview of the upcoming Helx platform.
@@ -75,7 +76,12 @@ export default function Home() {
         </div>
       </header>
 
+
       <section className="relative min-h-screen">
+        <header className="absolute top-5 w-full z-10">
+          <Navbar />
+        </header>
+
         <div className="absolute inset-0 overflow-hidden">
           <Aurora colorStops={["#cb1a41", "", "#cb1a41"]} amplitude={.5} speed={1.5} />
         </div>
