@@ -51,7 +51,7 @@ export default function ProjectPage() {
             ] = await Promise.all([
                 supabase.from("projects")
                     .select()
-                    .eq("id", parseInt(params.id))
+                    .eq("id", params.id)
                     .single(),
                 supabase
                     .schema("payload")
@@ -64,7 +64,7 @@ export default function ProjectPage() {
                 supabase
                     .from("domains")
                     .select()
-                    .eq("project_id", parseInt(params.id))
+                    .eq("project_id", params.id)
             ])
 
             setProject(projectData)
