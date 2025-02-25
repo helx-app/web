@@ -556,6 +556,7 @@ export type Database = {
           plan_id: number
           project_id: string
           server_id: number
+          service_deploy_id: string | null
           service_id: number
           user_id: string
         }
@@ -566,6 +567,7 @@ export type Database = {
           plan_id: number
           project_id: string
           server_id: number
+          service_deploy_id?: string | null
           service_id: number
           user_id: string
         }
@@ -576,6 +578,7 @@ export type Database = {
           plan_id?: number
           project_id?: string
           server_id?: number
+          service_deploy_id?: string | null
           service_id?: number
           user_id?: string
         }

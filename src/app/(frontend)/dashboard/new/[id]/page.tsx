@@ -85,17 +85,6 @@ export default function NewProjectPage() {
             description: `User ID: ${user?.data.user?.id}`,
         })
 
-        const projectData = await supabase?.from("projects").insert({
-            name: values.name,
-            user_id: user?.data.user?.id,
-            project_id: project.uuid,
-            plan_id: parseInt(values.plan),
-            server_id: parseInt(values.location),
-            service_id: serviceData?.id!,
-        })
-            .select()
-            .single()
-
         const server = servers.find((server) => server.id === parseInt(values.location))
 
         const service = await createService({
@@ -105,6 +94,18 @@ export default function NewProjectPage() {
             type: params.id.toLowerCase(),
             instant_deploy: true,
         })
+
+        const projectData = await supabase?.from("projects").insert({
+            name: values.name,
+            user_id: user?.data.user?.id,
+            project_id: project.uuid,
+            plan_id: parseInt(values.plan),
+            server_id: parseInt(values.location),
+            service_id: serviceData?.id!,
+            service_deploy_id: service.uuid,
+        })
+            .select()
+            .single()
 
         await Promise.all(service.domains.map(async (domain) => {
             await supabase?.from("domains").insert({

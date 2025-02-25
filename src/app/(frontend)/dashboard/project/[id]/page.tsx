@@ -21,6 +21,10 @@ import { SupabaseContext } from "@/context/SupabaseContext"
 import { useParams } from "next/navigation"
 import { Select, SelectContent, SelectTrigger } from "@/components/ui/select"
 import { SelectValue } from "@radix-ui/react-select"
+import { getServiceById, ResponseBody as ServiceGetResponseBody } from "@/lib/deployhub/services/get"
+import { startServiceById } from "@/lib/deployhub/services/controls/start"
+import { stopServiceById } from "@/lib/deployhub/services/controls/stop"
+import { restartServiceById } from "@/lib/deployhub/services/controls/restart"
 
 // Mock data for recent deployments
 const recentDeployments = [
@@ -38,6 +42,7 @@ export default function ProjectPage() {
     const [services, setServices] = useState<Tables<{ schema: 'payload' }, 'service'>[] | []>([])
     const [loaded, setLoaded] = useState(false)
     const [domains, setDomains] = useState<Tables<"domains">[] | []>([])
+    const [serviceData, setServiceData] = useState<ServiceGetResponseBody | null>(null)
 
     useEffect(() => {
         if (!supabase) return
@@ -71,6 +76,11 @@ export default function ProjectPage() {
             setPlans(planData!)
             setServices(serviceData!)
             setDomains(domainData!)
+
+            const reqServiceData = await getServiceById(projectData?.service_deploy_id!)
+            setServiceData(reqServiceData)
+
+            console.log(reqServiceData)
         }
 
         fetch()
@@ -132,8 +142,8 @@ export default function ProjectPage() {
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
                     <TabsList>
                         <TabsTrigger value="overview">Overview</TabsTrigger>
-                        <TabsTrigger value="deployments">Deployments</TabsTrigger>
-                        <TabsTrigger value="settings">Settings</TabsTrigger>
+                        <TabsTrigger value="information" disabled>Information</TabsTrigger>
+                        <TabsTrigger value="control">Control</TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="overview" className="space-y-4">
@@ -155,9 +165,9 @@ export default function ProjectPage() {
                                         <div className="flex justify-between">
                                             <dt className="text-sm ">Status</dt>
                                             <dd>
-                                                {/* <Badge variant={project.status === "Production" ? "default" : "secondary"}>
-                                                    {project.status}
-                                                </Badge> */}
+                                                <Badge variant={"default"}>
+                                                    {serviceData?.status}
+                                                </Badge>
                                             </dd>
                                         </div>
                                         <div className="flex justify-between">
@@ -192,63 +202,86 @@ export default function ProjectPage() {
                                     </dl>
                                 </CardContent>
                             </Card>
-                            <Card>
+                        </div>
+                    </TabsContent>
+
+                    <TabsContent value="information">
+                        <Card>
+                            <CardTitle className="p-6">
+                                Informations
+                            </CardTitle>
+                            <CardContent>
+                                <dl className="space-y-2">
+                                    <div className="flex justify-between">
+                                        <dt className="text-sm ">Application</dt>
+                                        <dd className="text-sm font-medium">
+                                            {
+                                                services.find(s => s.id === project!.service_id)!.name
+                                            }
+                                        </dd>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <dt className="text-sm ">Status</dt>
+                                        <dd>
+                                            <Badge variant={"default"}>
+                                                {serviceData?.status}
+                                            </Badge>
+                                        </dd>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <dt className="text-sm ">Domain</dt>
+                                        <dd className="text-sm font-medium flex items-center">
+                                            <Globe className="h-4 w-4 mr-1" />
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger>
+                                                    Open
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent>
+                                                    {domains.map((domain) => (
+                                                        <DropdownMenuItem key={domain.id}>
+                                                            <Link target="blank" href={domain.url}>
+                                                                {domain.url}
+                                                            </Link>
+                                                        </DropdownMenuItem>
+                                                    ))}
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+                                        </dd>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <dt className="text-sm ">Documentation</dt>
+                                        <dd className="text-sm font-medium flex items-center">
+                                            <LinkIcon className="h-4 w-4 mr-1" />
+                                            <Link target="blank" href={services.find(s => s.id === project!.service_id)!.docs_url}>
+                                                {services.find(s => s.id === project!.service_id)!.docs_url}
+                                            </Link>
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+
+                    <TabsContent value="control">
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <Card className="">
                                 <CardTitle className="p-6">
-                                    Latest Deployment
+                                    Controls
                                 </CardTitle>
                                 <CardContent>
-                                    <div className="space-y-2">
-                                        <div className="flex justify-between items-center">
-                                            <Badge variant="outline" className="text-green-600 bg-green-50">
-                                                Ready
-                                            </Badge>
-                                            <span className="text-sm ">Production</span>
-                                        </div>
-                                        <div className="flex justify-between items-center">
-                                            <span className="text-sm font-medium">main</span>
-                                            <span className="text-sm ">2 hours ago</span>
-                                        </div>
-                                        <div className="flex justify-between items-center">
-                                            <span className="text-sm ">abc1234</span>
-                                            <Button variant="outline" size="sm">
-                                                <ExternalLink className="h-4 w-4 mr-2" />
-                                                Visit
-                                            </Button>
-                                        </div>
+                                    <div className="flex gap-4">
+                                        <Button variant={"default"} onClick={() => startServiceById(project!.service_deploy_id!)}>
+                                            Start
+                                        </Button>
+                                        <Button variant={"destructive"} onClick={() => stopServiceById(project!.service_deploy_id!)}>
+                                            Stop
+                                        </Button>
+                                        <Button variant={"secondary"} onClick={() => restartServiceById(project!.service_deploy_id!)}>
+                                            Restart
+                                        </Button>
                                     </div>
                                 </CardContent>
                             </Card>
-                        </div>
-                    </TabsContent>
-
-                    <TabsContent value="deployments">
-                        <div className="overflow-hidden shadow-sm sm:rounded-lg">
-                            <ul className="divide-y divide-gray-200">
-                                {recentDeployments.map((deployment) => (
-                                    <li key={deployment.id} className="px-6 py-4">
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center space-x-3">
-                                                <Badge variant={deployment.status === "Ready" ? "default" : "destructive"}>
-                                                    {deployment.status}
-                                                </Badge>
-                                                <span className="text-sm font-medium">{deployment.commit.substring(0, 7)}</span>
-                                                <span className="text-sm ">{deployment.branch}</span>
-                                            </div>
-                                            <div className="flex items-center text-sm ">
-                                                <Clock className="h-4 w-4 mr-1" />
-                                                {deployment.deployedAt}
-                                            </div>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </TabsContent>
-
-                    <TabsContent value="settings">
-                        <div className="p-6 rounded-lg shadow-sm">
-                            <h2 className="text-lg font-semibold mb-4">Project Settings</h2>
-                            <p className="">Project settings would go here.</p>
                         </div>
                     </TabsContent>
                 </Tabs>

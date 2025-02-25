@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useContext, useEffect, useState } from "react"
 import Link from "next/link"
 import {
     Bell,
@@ -19,9 +19,21 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import Image from "next/image"
+import { SupabaseContext } from "@/context/SupabaseContext"
+import { AuthUser } from "@supabase/supabase-js"
 
 export function TopNav() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+    const [supabase] = useContext(SupabaseContext)
+    const [user, setUser] = useState<AuthUser | null>(null)
+
+    useEffect(() => {
+        if (!supabase) return
+
+        supabase.auth.getUser().then(user => {
+            setUser(user.data.user)
+        })
+    }, [supabase])
 
     return (
         <nav className="border-b border-white/30">
@@ -31,8 +43,8 @@ export function TopNav() {
                         <Image src="/logo.png" width={32} height={32} alt="Logo" />
                     </Link>
                     <div className="hidden md:flex items-center space-x-6 ml-6">
-                        <Link href="/" className="text-sm font-medium text-muted-foreground hover:text-primary">
-                            Overview
+                        <Link href="/dashboard" className="text-sm font-medium text-muted-foreground hover:text-primary">
+                            Projects
                         </Link>
                         {/* <Link href="/projects" className="text-sm font-medium text-muted-foreground hover:text-primary">
                             Projects
@@ -46,30 +58,36 @@ export function TopNav() {
                     </div>
                 </div>
                 <div className="flex items-center space-x-4">
-                    <form className="relative hidden md:block">
+                    {/* <form className="relative hidden md:block">
                         <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                         <Input placeholder="Search" className="pl-8 w-64" />
-                    </form>
+                    </form> */}
                     <button className="text-muted-foreground hover:text-primary">
                         <Bell className="h-5 w-5" />
                     </button>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <button className="relative h-8 w-8 rounded-full text-muted-foreground">
+                            <button className="relative h-8 w-8 rounded-full text-muted-foreground hover:text-primary">
                                 <User className="h-5 w-5" />
                             </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent className="w-56" align="end" forceMount>
                             <DropdownMenuLabel className="font-normal">
                                 <div className="flex flex-col space-y-1">
-                                    <p className="text-sm font-medium leading-none">John Doe</p>
-                                    <p className="text-xs leading-none text-muted-foreground">john@example.com</p>
+                                    <p className="text-sm font-medium leading-none">
+                                        {user?.email}
+                                    </p>
+                                    <p className="text-xs leading-none text-muted-foreground">
+                                        {new Date(user?.confirmed_at!).toLocaleDateString()}
+                                    </p>
                                 </div>
                             </DropdownMenuLabel>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem>Profile</DropdownMenuItem>
-                            <DropdownMenuItem>Settings</DropdownMenuItem>
-                            <DropdownMenuItem>Sign out</DropdownMenuItem>
+                            {/* <DropdownMenuItem>Profile</DropdownMenuItem>
+                            <DropdownMenuItem>Settings</DropdownMenuItem> */}
+                            <DropdownMenuItem onClick={() => supabase?.auth.signOut()} className="cursor-pointer">
+                                Sign out
+                            </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
                     <button
@@ -83,18 +101,18 @@ export function TopNav() {
             {isMobileMenuOpen && (
                 <div className="md:hidden px-4 py-2 pb-4 space-y-1">
                     <Link
-                        href="/"
+                        href="/dashboard"
                         className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-gray-100 rounded-md"
                     >
                         Overview
                     </Link>
                     <Link
-                        href="/projects"
+                        href="/dashboard"
                         className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-gray-100 rounded-md"
                     >
                         Projects
                     </Link>
-                    <Link
+                    {/* <Link
                         href="/integrations"
                         className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-gray-100 rounded-md"
                     >
@@ -105,7 +123,7 @@ export function TopNav() {
                         className="block px-3 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-gray-100 rounded-md"
                     >
                         Activity
-                    </Link>
+                    </Link> */}
                 </div>
             )}
         </nav>
