@@ -108,7 +108,7 @@ export default function NewProjectPage() {
 
         await Promise.all(service.domains.map(async (domain) => {
             await supabase?.from("domains").insert({
-                project_id: projectData?.data?.id,
+                project_id: projectData?.data?.id!,
                 url: domain,
             })
         }))
