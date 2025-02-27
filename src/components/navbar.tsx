@@ -27,6 +27,7 @@ import {
     DrawerTitle,
     DrawerTrigger,
 } from "@/components/ui/drawer"
+import { SupabaseContext } from "@/context/SupabaseContext"
 
 const links: {
     title: string;
@@ -123,9 +124,11 @@ export function Navbar() {
                 </NavigationMenu>
             </div>
 
-            <Button variant="default" className="hidden md:block font-semibold">
-                Get Started
-            </Button>
+            <Link href={"/dashboard"}>
+                <Button variant="default" className="hidden md:block font-semibold">
+                    Get Started
+                </Button>
+            </Link>
 
             <Drawer>
                 <DrawerTrigger className="md:hidden block">
@@ -153,9 +156,12 @@ export function Navbar() {
                                 </Link>
                             ))
                         }
-                        <Button className="mt-auto">
-                            Get Started
-                        </Button>
+
+                        <Link href={"/dashboard"}>
+                            <Button className="mt-auto">
+                                Get Started
+                            </Button>
+                        </Link>
                     </DrawerTitle>
                 </DrawerContent>
             </Drawer>

@@ -15,6 +15,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { horizontalLoop } from "@/lib/gsap/seamlessLoop";
 import { Navbar } from "@/components/navbar";
+import Link from "next/link";
 
 
 export default function Home() {
@@ -94,9 +95,11 @@ export default function Home() {
             </p>
 
             <div className="mt-10 flex gap-x-5">
-              <Button>
-                Start Deploying
-              </Button>
+              <Link href="/dashboard">
+                <Button>
+                  Start Deploying
+                </Button>
+              </Link>
               <Button variant="secondary">
                 Learn More
               </Button>
