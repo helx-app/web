@@ -53,17 +53,15 @@ export default function DashboardPage() {
 
     return (
         <div className="flex flex-col min-h-screen">
-            <TopNav />
-
-            <main className="flex-1 p-4 sm:p-6 lg:p-8 container">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 space-y-4 sm:space-y-0">
+            <main className="flex-1 ">
+                {/* <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 space-y-4 sm:space-y-0">
                     <h1 className="text-3xl font-bold">Projects</h1>
                     <Link href="/dashboard/new">
                         <Button>
                             <Plus className="mr-2 h-4 w-4" /> New Project
                         </Button>
                     </Link>
-                </div>
+                </div> */}
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {loaded ? projects.map((project) => (
                         <ProjectCard
@@ -85,3 +83,4 @@ export default function DashboardPage() {
         </div>
     )
 }
+

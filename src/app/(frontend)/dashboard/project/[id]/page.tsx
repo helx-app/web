@@ -101,10 +101,8 @@ export default function ProjectPage() {
 
     return (
         <div className="min-h-screen">
-            <TopNav />
-
             <header className="">
-                <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div className="">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center">
                             <h1 className="text-3xl font-bold">{project!.name}</h1>
@@ -138,7 +136,7 @@ export default function ProjectPage() {
                 </div>
             </header>
 
-            <main className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <main className="mt-5">
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
                     <TabsList>
                         <TabsTrigger value="overview">Overview</TabsTrigger>
