@@ -15,7 +15,6 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Card, CardContent, CardTitle } from "@/components/ui/card"
-import { TopNav } from "@/components/dashboard/top-nav"
 import { Tables } from "@/types/database.types"
 import { SupabaseContext } from "@/context/SupabaseContext"
 import { useParams } from "next/navigation"

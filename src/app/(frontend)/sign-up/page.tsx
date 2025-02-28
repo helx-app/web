@@ -4,15 +4,14 @@ import LiquidChrome from "@/components/LiquidChrome/LiquidChrome";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { SupabaseContext } from "@/context/SupabaseContext";
 import Image from "next/image";
 import Link from "next/link";
-import { createClient } from '@supabase/supabase-js'
 import { useContext } from "react";
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { Form, FormField, FormLabel, FormItem, FormMessage, FormControl, FormDescription } from "@/components/ui/form";
-import { SupabaseContext } from "@/context/SupabaseContext";
+import { Form, FormField, FormLabel, FormItem, FormMessage, FormControl } from "@/components/ui/form";
 import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
@@ -21,8 +20,14 @@ const formSchema = z.object({
             message: "Invalid email address.",
         }),
     password: z
-        .string().min(1, {
-            message: "Password must be added.",
+        .string().min(8, {
+            message: "Password must be at least 8 characters.",
+        })
+        .regex(/(?=.*[0-9])/, {
+            message: "Password must contain a number.",
+        })
+        .regex(/(?=.*[A-Z])/, {
+            message: "Password must contain an uppercase letter.",
         })
 })
 
@@ -39,7 +44,7 @@ export default function Page() {
     })
 
     function onSubmit(values: z.infer<typeof formSchema>) {
-        supabase?.auth.signInWithPassword({
+        supabase?.auth.signUp({
             email: values.email,
             password: values.password,
         }).then((user) => {
@@ -50,25 +55,26 @@ export default function Page() {
             }
 
             if (!user.error) {
-                router.push("/dashboard")
+                router.push("sign-in")
             }
         })
     }
 
     return (
         <main className="grid md:grid-cols-2 lg:grid-cols-3">
-            <div className="py-10 px-10 overflow-y-auto">
+            <div className="py-10 px-10">
                 <div className="flex gap-x-3 items-center">
                     <Image src="/logo.png" width={100} height={100} alt="logo" className="size-10" />
                     <p className="font-ibmPlexSerif text-xl">
                         Helx
                     </p>
                 </div>
+
                 <h1 className="font-semibold text-4xl mt-10">
-                    Sign in
+                    Get started
                 </h1>
                 <p className="mt-3">
-                    Sign in to your account to continue.
+                    Create an account to get started.
                 </p>
 
                 <Form {...form}>
@@ -96,11 +102,6 @@ export default function Page() {
                                         <Input {...field} type="password" placeholder="Password" />
                                     </FormControl>
                                     <FormMessage {...field} />
-                                    <FormDescription>
-                                        <Link href="/dashboard/forgot-password" className="text-xs mt-5 underline opacity-70">
-                                            Forgot password?
-                                        </Link>
-                                    </FormDescription>
                                 </FormItem>
                             )}
                         />
@@ -111,20 +112,20 @@ export default function Page() {
 
                         <div className="grid gap-5">
                             <Button className="w-full" disabled variant={"outline"}>
-                                Sign in with GitHub
+                                Sign up with GitHub
                             </Button>
                             <Button className="w-full" disabled variant={"outline"}>
-                                Sign in with Google
+                                Sign up with Google
                             </Button>
 
                             <Button className="w-full" type="submit">
-                                Sign in
+                                Sign up
                             </Button>
                         </div>
 
                         <div>
                             <p className="mt-5 text-xs text-center">
-                                Don't have an account? <Link href="/dashboard/sign-up" className="font-semibold underline">Sign up</Link>
+                                Already have an account? <Link href="sign-in" className="font-semibold underline">Sign in</Link>
                             </p>
                         </div>
                     </form>

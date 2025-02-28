@@ -31,19 +31,18 @@ import { ServicesContext } from "@/context/ServicesContext";
 import { ProjectsContext } from "@/context/ProjectsContext";
 import Loading from "@/components/loading";
 import Link from "next/link";
+import Image from "next/image";
 
-export default function Page({
+export default function Layout({
     children
 }: {
     children: React.ReactNode;
 }) {
     const router = useRouter();
-    const path = usePathname();
     const supabase = useContext(SupabaseContext);
     const pathname = usePathname();
     const { toast } = useToast()
 
-    const [sidebarActive, setSidebarActive] = useState(true);
     const [session, setSession] = useState<Session | null>(null);
     const [plans, setPlans] = useState<Tables<{ schema: 'payload' }, 'plan'>[] | []>([])
     const [services, setServices] = useState<Service[] | []>([])
@@ -54,35 +53,28 @@ export default function Page({
     useEffect(() => {
         if (!supabase) return;
 
-        if (
-            path === "/dashboard/sign-up" ||
-            path === "/dashboard/sign-in" ||
-            path === "/dashboard/forgot-password"
-        ) return setSidebarActive(false);
-
-        return () => {
-            setSidebarActive(true)
-        }
-    }, [
-        router,
-        supabase,
-    ])
-
-    useEffect(() => {
-        if (!supabase) return;
-
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
-            (event, session) => {
-                if (event === 'SIGNED_OUT') {
-                    router.push("/dashboard/sign-in")
-                    setSession(null)
-                } else if (session) {
-                    setSession(session)
+            (event, currentSession) => {
+                console.log(event)
+                switch (event) {
+                    case "SIGNED_OUT":
+                        router.push("/sign-in")
+                        setSession(null)
+                        break;
+                    case "INITIAL_SESSION":
+                        if (!currentSession?.user) {
+                            return router.push("/sign-in")
+                        }
+
+                        setSession(currentSession)
+                        break;
+                    default:
+                        break;
                 }
             })
 
         return () => {
-            subscription.unsubscribe()
+            subscription?.unsubscribe()
         }
     }, [supabase])
 
@@ -126,15 +118,6 @@ export default function Page({
         );
     }
 
-    if (!sidebarActive) {
-        return (
-            <main>
-                {children}
-                <Toaster />
-            </main>
-        )
-    }
-
     const Context = ({
         children
     }: {
@@ -161,6 +144,7 @@ export default function Page({
                     <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
                         <div className="flex items-center gap-2 px-4 justify-between w-full">
                             <div className="flex items-center gap-2">
+                                <Image src="/logo.png" alt="Logo" width={32} height={32} className="block md:hidden" />
                                 <SidebarTrigger className="-ml-1" />
                                 <Separator orientation="vertical" className="mr-2 h-4" />
                                 <Breadcrumb>

@@ -19,7 +19,8 @@ export default function DashboardPage() {
 
     return (
         <div className="flex flex-col min-h-screen">
-            <main className="flex-1 ">
+            <main className="">
+                <h1 className="text-3xl font-bold mb-8">Dashboard</h1>
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {projects.map((project) => (
                         <ProjectCard
