@@ -46,6 +46,11 @@ export const Services: CollectionConfig = {
             filterOptions: {
                 mimeType: { contains: 'image' },
             },
+        },
+        {
+            name: 'tags',
+            type: "relationship",
+            relationTo: 'service-tags',
         }
     ],
 }
