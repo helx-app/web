@@ -24,6 +24,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import Image from "next/image"
 
 export function NavProjects({
   projects,
@@ -31,7 +32,7 @@ export function NavProjects({
   projects: {
     name: string
     url: string
-    icon: LucideIcon
+    icon: string | LucideIcon
   }[]
 }) {
   const { isMobile } = useSidebar()
@@ -44,7 +45,11 @@ export function NavProjects({
           <SidebarMenuItem key={item.name}>
             <SidebarMenuButton asChild>
               <a href={item.url}>
-                <item.icon />
+                {typeof item.icon === "string" ? (
+                  <Image src={item.icon} alt={item.name} width={24} height={24} />
+                ) : (
+                  <item.icon />
+                )}
                 <span>{item.name}</span>
               </a>
             </SidebarMenuButton>

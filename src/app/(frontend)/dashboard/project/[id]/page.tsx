@@ -37,7 +37,7 @@ export default function ProjectPage() {
     const params = useParams() as { id: string }
     const [activeTab, setActiveTab] = useState("overview")
     const [project, setProject] = useState<Tables<"projects"> | null>(null)
-    const [supabase] = useContext(SupabaseContext)
+    const supabase = useContext(SupabaseContext)
     const [plans, setPlans] = useState<Tables<{ schema: 'payload' }, 'plan'>[] | []>([])
     const [services, setServices] = useState<Tables<{ schema: 'payload' }, 'service'>[] | []>([])
     const [loaded, setLoaded] = useState(false)

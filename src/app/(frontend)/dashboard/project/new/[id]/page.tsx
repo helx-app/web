@@ -42,7 +42,7 @@ const formSchema = z.object({
 
 export default function NewProjectPage() {
     const { toast } = useToast()
-    const [supabase] = useContext(SupabaseContext)
+    const supabase = useContext(SupabaseContext)
     const [plans, setPlans] = useState<Plan[]>([])
     const [servers, setServers] = useState<Server[]>([])
     const params = useParams() as { id: string }

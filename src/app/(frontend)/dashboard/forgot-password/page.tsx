@@ -25,7 +25,7 @@ const formSchema = z.object({
 
 export default function Page() {
     const router = useRouter();
-    const [supabase, setSupabase] = useContext(SupabaseContext);
+    const supabase = useContext(SupabaseContext);
     const { toast } = useToast();
 
     const form = useForm<z.infer<typeof formSchema>>({

@@ -26,7 +26,7 @@ export const Services: CollectionConfig = {
             type: "relationship",
             required: true,
             relationTo: 'plan',
-            hasMany: true
+            hasMany: true,
         },
         {
             name: 'description',

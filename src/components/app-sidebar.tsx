@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import {
   AudioWaveform,
   BookOpen,
@@ -8,6 +7,7 @@ import {
   Command,
   DatabaseIcon,
   FilePlus,
+  Folder,
   Frame,
   GalleryVerticalEnd,
   LayoutGrid,
@@ -29,6 +29,11 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
+import { useContext } from "react"
+import { SessionContext } from "@/context/SessionContext"
+import { ProjectsContext } from "@/context/ProjectsContext"
+import { ServicesContext } from "@/context/ServicesContext"
+import { Media } from "@/payload-types"
 
 // This is sample data.
 const data = {
@@ -58,12 +63,12 @@ const data = {
     {
       title: "Create Project",
       url: "#",
-      icon: LayoutGrid,
+      icon: Folder,
       isActive: true,
       items: [
         {
           title: "Create New",
-          url: "#",
+          url: "/dashboard/project/new",
           icon: Plus,
         }
       ],
@@ -178,6 +183,10 @@ const data = {
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const session = useContext(SessionContext)
+  const projects = useContext(ProjectsContext)
+  const services = useContext(ServicesContext)
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -185,10 +194,20 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
+        <NavProjects projects={projects.map((p) => (
+          {
+            icon: (services.find((s) => s.id === p.service_id)?.icon as Media).url || "",
+            name: p.name,
+            url: `/dashboard/project/${p.id}`,
+          }
+        ))} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser user={{
+          avatar: "",
+          email: session?.email || "",
+          name: session?.user_metadata.full_name || "",
+        }} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

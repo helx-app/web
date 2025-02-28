@@ -27,7 +27,7 @@ import { Button } from "../ui/button"
 
 export function TopNav() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-    const [supabase] = useContext(SupabaseContext)
+    const supabase = useContext(SupabaseContext)
     const [user, setUser] = useState<AuthUser | null>(null)
 
     useEffect(() => {

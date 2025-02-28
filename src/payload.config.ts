@@ -17,6 +17,7 @@ import { s3Storage } from '@payloadcms/storage-s3'
 import { Servers } from './collections/Servers'
 import { Services } from './collections/Services'
 import { s3AccessKeyId, s3Bucket, s3Endpoint, s3Region, s3SecretAccessKey } from './lib/config'
+import { ServiceTags } from './collections/ServiceTags'
 
 export default buildConfig({
   routes: {
@@ -33,7 +34,8 @@ export default buildConfig({
     Media,
     Plans,
     Servers,
-    Services
+    Services,
+    ServiceTags
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
@@ -53,13 +55,13 @@ export default buildConfig({
       collections: {
         "media": true,
       },
-      bucket: s3Bucket!,
+      bucket: s3Bucket || "",
       config: {
         forcePathStyle: true,
         endpoint: s3Endpoint,
         credentials: {
-          accessKeyId: s3AccessKeyId!,
-          secretAccessKey: s3SecretAccessKey!
+          accessKeyId: s3AccessKeyId || "",
+          secretAccessKey: s3SecretAccessKey || "",
         },
         region: s3Region
       }

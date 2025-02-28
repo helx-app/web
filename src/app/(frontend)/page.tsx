@@ -34,7 +34,7 @@ export default function Home() {
   ];
 
   const [services, setServices] = useState<Service[] | []>([])
-  const [supabase] = useContext(SupabaseContext)
+  const supabase = useContext(SupabaseContext)
 
   useEffect(() => {
     if (!supabase) return
