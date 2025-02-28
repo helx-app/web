@@ -51,6 +51,7 @@ export const Services: CollectionConfig = {
             name: 'tags',
             type: "relationship",
             relationTo: 'service-tags',
+            hasMany: true,
         }
     ],
 }

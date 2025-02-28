@@ -205,7 +205,7 @@ export interface Service {
   description: string;
   docs_url: string;
   icon: number | Media;
-  tags?: (number | null) | ServiceTag;
+  tags?: (number | ServiceTag)[] | null;
   updatedAt: string;
   createdAt: string;
 }
