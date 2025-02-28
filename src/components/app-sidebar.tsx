@@ -11,6 +11,7 @@ import {
   Frame,
   GalleryVerticalEnd,
   LayoutGrid,
+  List,
   Map,
   PieChart,
   Plus,
@@ -37,28 +38,6 @@ import { Media } from "@/payload-types"
 
 // This is sample data.
 const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
-  teams: [
-    {
-      name: "Acme Inc",
-      logo: GalleryVerticalEnd,
-      plan: "Enterprise",
-    },
-    {
-      name: "Acme Corp.",
-      logo: AudioWaveform,
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: Command,
-      plan: "Free",
-    },
-  ],
   navMain: [
     {
       title: "Create Project",
@@ -80,9 +59,9 @@ const data = {
       isActive: false,
       items: [
         {
-          title: "Deploy App",
-          url: "#",
-          icon: Plus,
+          title: "List App",
+          url: "/dashboard/applications",
+          icon: List,
         },
         {
           title: "Request App",
@@ -97,7 +76,7 @@ const data = {
       icon: DatabaseIcon,
       items: [
         {
-          title: "Create Database",
+          title: "Deploy Database",
           url: "#",
           icon: Plus,
         },
@@ -162,24 +141,7 @@ const data = {
         },
       ],
     },
-  ],
-  projects: [
-    {
-      name: "Design Engineering",
-      url: "#",
-      icon: Frame,
-    },
-    {
-      name: "Sales & Marketing",
-      url: "#",
-      icon: PieChart,
-    },
-    {
-      name: "Travel",
-      url: "#",
-      icon: Map,
-    },
-  ],
+  ]
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -190,7 +152,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        <TeamSwitcher teams={[
+          {
+            logo: GalleryVerticalEnd,
+            name: "Team",
+            plan: session?.email || "",
+          }
+        ]} />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
