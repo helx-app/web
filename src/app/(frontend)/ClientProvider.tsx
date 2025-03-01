@@ -6,6 +6,9 @@ import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import posthog from 'posthog-js'
+import { PostHogProvider as PHProvider } from 'posthog-js/react'
+import SuspendedPostHogPageView from "./PosthogPageView";
 
 export default function ClientProvider({
     children
@@ -18,6 +21,12 @@ export default function ClientProvider({
         const client = createClient<Database>("https://dagxudqpgwjgdylzmwpu.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRhZ3h1ZHFwZ3dqZ2R5bHptd3B1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mzg5NzY1MjcsImV4cCI6MjA1NDU1MjUyN30.OiF-SXOB3L6KV58OEIppAUl5n_t5twGHQGo2CUCBPIo")
         setSupabase(client);
 
+        posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
+            api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+            capture_pageview: false, // Disable automatic pageview capture, as we capture manually
+            capture_pageleave: true
+        })
+
         return () => {
             setSupabase(null)
         }
@@ -28,6 +37,7 @@ export default function ClientProvider({
     return (
         <>
             <SupabaseContext.Provider value={supabase}>
+                <SuspendedPostHogPageView />
                 {children}
             </SupabaseContext.Provider>
         </>

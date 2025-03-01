@@ -1,22 +1,16 @@
 "use client"
 
 import {
-  AudioWaveform,
   BookOpen,
-  Bot,
-  Command,
+  Clock,
   DatabaseIcon,
   FilePlus,
   Folder,
-  Frame,
   GalleryVerticalEnd,
   LayoutGrid,
   List,
-  Map,
-  PieChart,
   Plus,
   Settings2,
-  SquareTerminal,
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
@@ -76,15 +70,20 @@ const data = {
       icon: DatabaseIcon,
       items: [
         {
-          title: "Deploy Database",
+          title: "Coming Soon",
           url: "#",
-          icon: Plus,
-        },
-        {
-          title: "Request Database",
-          url: "#",
-          icon: FilePlus,
+          icon: Clock,
         }
+        // {
+        //   title: "Deploy Database",
+        //   url: "#",
+        //   icon: Plus,
+        // },
+        // {
+        //   title: "Request Database",
+        //   url: "#",
+        //   icon: FilePlus,
+        // }
       ],
     },
     {
@@ -93,25 +92,30 @@ const data = {
       icon: BookOpen,
       items: [
         {
-          title: "Introduction",
+          title: "Coming Soon",
           url: "#",
-          icon: LayoutGrid,
-        },
-        {
-          title: "Get Started",
-          url: "#",
-          icon: LayoutGrid,
-        },
-        {
-          title: "Tutorials",
-          url: "#",
-          icon: LayoutGrid,
-        },
-        {
-          title: "Changelog",
-          url: "#",
-          icon: LayoutGrid,
-        },
+          icon: Clock,
+        }
+        // {
+        //   title: "Introduction",
+        //   url: "#",
+        //   icon: LayoutGrid,
+        // },
+        // {
+        //   title: "Get Started",
+        //   url: "#",
+        //   icon: LayoutGrid,
+        // },
+        // {
+        //   title: "Tutorials",
+        //   url: "#",
+        //   icon: LayoutGrid,
+        // },
+        // {
+        //   title: "Changelog",
+        //   url: "#",
+        //   icon: LayoutGrid,
+        // },
       ],
     },
     {
@@ -120,25 +124,30 @@ const data = {
       icon: Settings2,
       items: [
         {
-          title: "General",
+          title: "Coming Soon",
           url: "#",
-          icon: LayoutGrid,
-        },
-        {
-          title: "Team",
-          url: "#",
-          icon: LayoutGrid,
-        },
-        {
-          title: "Billing",
-          url: "#",
-          icon: LayoutGrid,
-        },
-        {
-          title: "Limits",
-          url: "#",
-          icon: LayoutGrid,
-        },
+          icon: Clock,
+        }
+        // {
+        //   title: "General",
+        //   url: "#",
+        //   icon: LayoutGrid,
+        // },
+        // {
+        //   title: "Team",
+        //   url: "#",
+        //   icon: LayoutGrid,
+        // },
+        // {
+        //   title: "Billing",
+        //   url: "#",
+        //   icon: LayoutGrid,
+        // },
+        // {
+        //   title: "Limits",
+        //   url: "#",
+        //   icon: LayoutGrid,
+        // },
       ],
     },
   ]

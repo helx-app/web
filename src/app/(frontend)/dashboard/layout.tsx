@@ -3,7 +3,7 @@
 import { SupabaseContext } from "@/context/SupabaseContext";
 import { AuthUser, PostgrestError, Session } from "@supabase/supabase-js";
 import { usePathname, useRouter } from "next/navigation";
-import { useContext, useEffect, useState } from "react";
+import { Fragment, useContext, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/toaster"
 import { AppSidebar } from "@/components/app-sidebar"
 import {
@@ -150,16 +150,16 @@ export default function Layout({
                                 <Breadcrumb>
                                     <BreadcrumbList>
                                         {pathname.split("/").filter(path => path).map((path, index, arr) => (
-                                            <>
-                                                <BreadcrumbItem key={path}>
-                                                    <Link passHref href={`/${arr.slice(0, index + 1).join("/")}`} className="capitalize">
-                                                        <BreadcrumbLink>
+                                            <Fragment key={path}>
+                                                <BreadcrumbItem>
+                                                    <Link passHref legacyBehavior href={`/${arr.slice(0, index + 1).join("/")}`}>
+                                                        <BreadcrumbLink className="capitalize">
                                                             {path}
                                                         </BreadcrumbLink>
                                                     </Link>
                                                 </BreadcrumbItem>
                                                 {index < arr.length - 1 && <BreadcrumbSeparator />}
-                                            </>
+                                            </Fragment>
                                         ))}
                                     </BreadcrumbList>
                                 </Breadcrumb>
