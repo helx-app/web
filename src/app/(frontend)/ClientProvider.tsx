@@ -8,7 +8,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import posthog from 'posthog-js'
 import { PostHogProvider as PHProvider } from 'posthog-js/react'
-import SuspendedPostHogPageView from "./PosthogPageView";
+import SuspendedPostHogPageView from "@/app/(frontend)/PosthogPageView";
 
 export default function ClientProvider({
     children
