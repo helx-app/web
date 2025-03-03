@@ -22,6 +22,12 @@ export default function DashboardPage() {
             <main className="">
                 <h1 className="text-3xl font-bold mb-8">Dashboard</h1>
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {projects.length === 0 && (
+                        <div className="col-span-full flex items-center justify-center">
+                            <p className="text-lg text-gray-500">No projects found</p>
+                        </div>
+                    )}
+
                     {projects.map((project) => (
                         <ProjectCard
                             key={project.id}

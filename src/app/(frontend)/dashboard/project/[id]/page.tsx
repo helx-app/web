@@ -24,17 +24,18 @@ import { getServiceById, ResponseBody as ServiceGetResponseBody } from "@/lib/de
 import { startServiceById } from "@/lib/deployhub/services/controls/start"
 import { stopServiceById } from "@/lib/deployhub/services/controls/stop"
 import { restartServiceById } from "@/lib/deployhub/services/controls/restart"
+import Loading from "@/components/loading"
+import { getServiceEnvs, ResponseBody as ServiceEnvsResponseBody } from "@/lib/deployhub/services/envs/get"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { useToast } from "@/hooks/use-toast"
 
-// Mock data for recent deployments
-const recentDeployments = [
-    { id: "1", status: "Ready", commit: "abc1234", branch: "main", deployedAt: "2 hours ago" },
-    { id: "2", status: "Error", commit: "def5678", branch: "feature/new-api", deployedAt: "1 day ago" },
-    { id: "3", status: "Ready", commit: "ghi9012", branch: "main", deployedAt: "3 days ago" },
-]
+const cleanUrl = (url: string) => url.replace(/:\d+$/, "");
 
 export default function ProjectPage() {
+    const { toast } = useToast()
     const params = useParams() as { id: string }
-    const [activeTab, setActiveTab] = useState("overview")
+    const [activeTab, setActiveTab] = useState("applications")
     const [project, setProject] = useState<Tables<"projects"> | null>(null)
     const supabase = useContext(SupabaseContext)
     const [plans, setPlans] = useState<Tables<{ schema: 'payload' }, 'plan'>[] | []>([])
@@ -42,6 +43,7 @@ export default function ProjectPage() {
     const [loaded, setLoaded] = useState(false)
     const [domains, setDomains] = useState<Tables<"domains">[] | []>([])
     const [serviceData, setServiceData] = useState<ServiceGetResponseBody | null>(null)
+    const [serviceEnvs, setServiceEnvs] = useState<ServiceEnvsResponseBody[] | []>([])
 
     useEffect(() => {
         if (!supabase) return
@@ -51,7 +53,6 @@ export default function ProjectPage() {
                 { data: projectData },
                 { data: planData },
                 { data: serviceData },
-                { data: domainData }
             ] = await Promise.all([
                 supabase.from("projects")
                     .select()
@@ -65,27 +66,25 @@ export default function ProjectPage() {
                     .schema("payload")
                     .from("service")
                     .select(),
-                supabase
-                    .from("domains")
-                    .select()
-                    .eq("project_id", params.id)
             ])
 
             setProject(projectData)
             setPlans(planData!)
             setServices(serviceData!)
-            setDomains(domainData!)
 
-            const reqServiceData = await getServiceById(projectData?.service_deploy_id!)
+            const [
+                reqServiceData,
+                reqServiceEnvs
+            ] = await Promise.all([
+                getServiceById(projectData?.service_deploy_id!),
+                getServiceEnvs(projectData?.service_deploy_id!),
+            ])
+
             setServiceData(reqServiceData)
-
-            console.log(reqServiceData)
+            setServiceEnvs(reqServiceEnvs)
         }
 
         fetch()
-            .then(() => {
-                console.log(project)
-            })
             .catch((error) => {
                 console.error(error)
             })
@@ -94,8 +93,38 @@ export default function ProjectPage() {
             })
     }, [supabase])
 
+    function start() {
+        startServiceById(project!.service_deploy_id!)
+            .then(() => {
+                toast({
+                    title: "Service started",
+                    description: "Service has been started, please wait a few seconds for the service to be up and running.",
+                })
+            })
+    }
+
+    function stop() {
+        stopServiceById(project!.service_deploy_id!)
+            .then(() => {
+                toast({
+                    title: "Service stopped",
+                    description: "Service has been stopped, please wait a few seconds for the service to be down.",
+                })
+            })
+    }
+
+    function restart() {
+        restartServiceById(project!.service_deploy_id!)
+            .then(() => {
+                toast({
+                    title: "Service restarted",
+                    description: "Service has been restarted, please wait a few seconds for the service to be up and running.",
+                })
+            })
+    }
+
     if (!loaded) {
-        return <div>Loading...</div>
+        return <Loading />
     }
 
     return (
@@ -110,15 +139,15 @@ export default function ProjectPage() {
                             </Badge>
                         </div>
                         <div className="flex items-center space-x-4">
-                            <Link href={domains[0].url} target="blank">
+                            <Link href={services.find(s => s.id === project!.service_id)!.docs_url} target="blank">
                                 <Button variant="outline" className="flex items-center gap-x-2">
                                     <ExternalLink className="h-4 w-4" />
-                                    Visit
+                                    Documentation
                                 </Button>
                             </Link>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" size="icon">
+                                    <Button variant="outline" size="icon" disabled>
                                         <MoreVertical className="h-4 w-4" />
                                     </Button>
                                 </DropdownMenuTrigger>
@@ -138,123 +167,69 @@ export default function ProjectPage() {
             <main className="mt-5">
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
                     <TabsList>
-                        <TabsTrigger value="overview">Overview</TabsTrigger>
-                        <TabsTrigger value="information" disabled>Information</TabsTrigger>
+                        <TabsTrigger value="applications">Applications</TabsTrigger>
+                        <TabsTrigger value="environments" disabled>Environments</TabsTrigger>
                         <TabsTrigger value="control">Control</TabsTrigger>
+                        <TabsTrigger value="settings">Settings</TabsTrigger>
                     </TabsList>
 
-                    <TabsContent value="overview" className="space-y-4">
-                        <div className="grid gap-4 md:grid-cols-2">
-                            <Card className="">
-                                <CardTitle className="p-6">
-                                    Project Info
-                                </CardTitle>
-                                <CardContent>
-                                    <dl className="space-y-2">
-                                        <div className="flex justify-between">
-                                            <dt className="text-sm ">Application</dt>
-                                            <dd className="text-sm font-medium">
-                                                {
-                                                    services.find(s => s.id === project!.service_id)!.name
-                                                }
-                                            </dd>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <dt className="text-sm ">Status</dt>
-                                            <dd>
-                                                <Badge variant={"default"}>
-                                                    {serviceData?.status}
-                                                </Badge>
-                                            </dd>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <dt className="text-sm ">Domain</dt>
-                                            <dd className="text-sm font-medium flex items-center">
-                                                <Globe className="h-4 w-4 mr-1" />
-                                                <DropdownMenu>
-                                                    <DropdownMenuTrigger>
+                    <TabsContent value="applications" className="space-y-4">
+                        <div className="grid gap-4 lg:grid-cols-2">
+                            {serviceData?.applications.map((app) => (
+                                <Card key={app.uuid}>
+                                    <CardTitle className="p-6 capitalize flex justify-between items-center">
+                                        {app.name}
+
+                                        <Badge variant={"default"}>
+                                            {app.status}
+                                        </Badge>
+                                    </CardTitle>
+                                    <CardContent>
+                                        <p>
+                                            Created at: {new Date(app.created_at).toLocaleString()}
+                                        </p>
+
+                                        <dl className="mt-5 space-y-2">
+                                            <div className="flex justify-between">
+                                                <dt className="text-sm">Domain</dt>
+                                                <dd className="text-sm font-medium">
+                                                    <Link href={cleanUrl(app.fqdn)} target="blank" className="flex items-center">
+                                                        <ExternalLink className="h-4 w-4 mr-1" />
                                                         Open
-                                                    </DropdownMenuTrigger>
-                                                    <DropdownMenuContent>
-                                                        {domains.map((domain) => (
-                                                            <DropdownMenuItem key={domain.id}>
-                                                                <Link target="blank" href={domain.url}>
-                                                                    {domain.url}
-                                                                </Link>
-                                                            </DropdownMenuItem>
-                                                        ))}
-                                                    </DropdownMenuContent>
-                                                </DropdownMenu>
-                                            </dd>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <dt className="text-sm ">Documentation</dt>
-                                            <dd className="text-sm font-medium flex items-center">
-                                                <LinkIcon className="h-4 w-4 mr-1" />
-                                                <Link target="blank" href={services.find(s => s.id === project!.service_id)!.docs_url}>
-                                                    {services.find(s => s.id === project!.service_id)!.docs_url}
-                                                </Link>
-                                            </dd>
-                                        </div>
-                                    </dl>
-                                </CardContent>
-                            </Card>
+                                                    </Link>
+                                                </dd>
+                                            </div>
+                                        </dl>
+                                    </CardContent>
+                                </Card>
+                            ))}
                         </div>
                     </TabsContent>
 
-                    <TabsContent value="information">
+                    <TabsContent value="environments">
                         <Card>
                             <CardTitle className="p-6">
-                                Informations
+                                Environments
                             </CardTitle>
-                            <CardContent>
-                                <dl className="space-y-2">
-                                    <div className="flex justify-between">
-                                        <dt className="text-sm ">Application</dt>
-                                        <dd className="text-sm font-medium">
-                                            {
-                                                services.find(s => s.id === project!.service_id)!.name
+                            <CardContent className="space-y-4">
+                                {serviceEnvs.map((env) => (
+                                    <div className="grid w-full items-center gap-1.5 lg:grid-cols-2" key={env.uuid}>
+                                        <Label htmlFor={env.key}>
+                                            {env.key}
+                                        </Label>
+                                        <Input type="text"
+                                            id={env.key}
+                                            placeholder={env.key}
+                                            value={env.value}
+                                            className=""
+                                            onChange={(e) => {
+                                                setServiceEnvs(prev => prev.map((item) =>
+                                                    item.uuid === env.uuid ? { ...item, value: e.target.value } : item
+                                                ))
                                             }
-                                        </dd>
+                                            } />
                                     </div>
-                                    <div className="flex justify-between">
-                                        <dt className="text-sm ">Status</dt>
-                                        <dd>
-                                            <Badge variant={"default"}>
-                                                {serviceData?.status}
-                                            </Badge>
-                                        </dd>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <dt className="text-sm ">Domain</dt>
-                                        <dd className="text-sm font-medium flex items-center">
-                                            <Globe className="h-4 w-4 mr-1" />
-                                            <DropdownMenu>
-                                                <DropdownMenuTrigger>
-                                                    Open
-                                                </DropdownMenuTrigger>
-                                                <DropdownMenuContent>
-                                                    {domains.map((domain) => (
-                                                        <DropdownMenuItem key={domain.id}>
-                                                            <Link target="blank" href={domain.url}>
-                                                                {domain.url}
-                                                            </Link>
-                                                        </DropdownMenuItem>
-                                                    ))}
-                                                </DropdownMenuContent>
-                                            </DropdownMenu>
-                                        </dd>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <dt className="text-sm ">Documentation</dt>
-                                        <dd className="text-sm font-medium flex items-center">
-                                            <LinkIcon className="h-4 w-4 mr-1" />
-                                            <Link target="blank" href={services.find(s => s.id === project!.service_id)!.docs_url}>
-                                                {services.find(s => s.id === project!.service_id)!.docs_url}
-                                            </Link>
-                                        </dd>
-                                    </div>
-                                </dl>
+                                ))}
                             </CardContent>
                         </Card>
                     </TabsContent>
@@ -267,15 +242,31 @@ export default function ProjectPage() {
                                 </CardTitle>
                                 <CardContent>
                                     <div className="flex gap-4">
-                                        <Button variant={"default"} onClick={() => startServiceById(project!.service_deploy_id!)}>
+                                        <Button variant={"default"} onClick={start}>
                                             Start
                                         </Button>
-                                        <Button variant={"destructive"} onClick={() => stopServiceById(project!.service_deploy_id!)}>
+                                        <Button variant={"destructive"} onClick={stop}>
                                             Stop
                                         </Button>
-                                        <Button variant={"secondary"} onClick={() => restartServiceById(project!.service_deploy_id!)}>
+                                        <Button variant={"secondary"} onClick={restart}>
                                             Restart
                                         </Button>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </div>
+                    </TabsContent>
+
+                    <TabsContent value="settings">
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <Card className="">
+                                <CardTitle className="p-6">
+                                    Settings
+                                </CardTitle>
+                                <CardContent>
+                                    <div className="grid w-full max-w-sm items-center gap-1.5">
+                                        <Label htmlFor="projectName">Project name</Label>
+                                        <Input type="text" id="projectName" placeholder="projectName" value={project?.name} readOnly />
                                     </div>
                                 </CardContent>
                             </Card>
