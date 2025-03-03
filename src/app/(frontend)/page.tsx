@@ -105,9 +105,7 @@ export default function Home() {
               </Button>
             </div>
           </div>
-          <div className="w-full aspect-video bg-white mx-auto mt-20 rounded-3xl">
-
-          </div>
+          <Image src="/preview.png" alt="Preview" width={1000} height={500} className="w-full aspect-video mx-auto mt-20 rounded-3xl" />
         </div>
       </section>
 
