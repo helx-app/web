@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Footer() {
     return (
         <footer className="bg-black text-white py-10 mt-40">
@@ -12,16 +14,16 @@ export default function Footer() {
                         </p>
                     </div>
                     <div className="lg:border-r border-white/30">
-                        <h3 className="text-2xl">Links</h3>
+                        <h3 className="text-2xl">Products</h3>
                         <ul className="mt-5">
                             <li>
-                                <a href="#">Home</a>
+                                <Link href="#">Documentations</Link>
                             </li>
                             <li>
-                                <a href="#">About</a>
+                                <Link href="#">Blogs</Link>
                             </li>
                             <li>
-                                <a href="#">Contact</a>
+                                <Link href="#">Contact</Link>
                             </li>
                         </ul>
                     </div>
@@ -29,42 +31,42 @@ export default function Footer() {
                         <h3 className="text-2xl">Social</h3>
                         <ul className="mt-5">
                             <li>
-                                <a href="#">Twitter</a>
+                                <Link href="#">Twitter</Link>
                             </li>
                             <li>
-                                <a href="#">Facebook</a>
+                                <Link href="#">Facebook</Link>
                             </li>
                             <li>
-                                <a href="#">Instagram</a>
+                                <Link href="#">Instagram</Link>
                             </li>
                         </ul>
                     </div>
                     <div className="lg:border-r border-white/30">
-                        <h3 className="text-2xl">Social</h3>
+                        <h3 className="text-2xl">Legal</h3>
                         <ul className="mt-5">
                             <li>
-                                <a href="#">Twitter</a>
+                                <Link href="/privacy-policy">Privacy Polcy</Link>
                             </li>
                             <li>
-                                <a href="#">Facebook</a>
+                                <Link href="/term-of-service">Term of Service</Link>
                             </li>
-                            <li>
-                                <a href="#">Instagram</a>
-                            </li>
+                            {/* <li>
+                                <Link href="#">Instagram</Link>
+                            </li> */}
                         </ul>
                     </div>
                     <div>
-                        <h3 className="text-2xl">Social</h3>
+                        <h3 className="text-2xl">Sitemap</h3>
                         <ul className="mt-5">
-                            <li>
-                                <a href="#">Twitter</a>
+                            {/* <li>
+                                <Link href="#">Twitter</Link>
                             </li>
                             <li>
-                                <a href="#">Facebook</a>
+                                <Link href="#">Facebook</Link>
                             </li>
                             <li>
-                                <a href="#">Instagram</a>
-                            </li>
+                                <Link href="#">Instagram</Link>
+                            </li> */}
                         </ul>
                     </div>
                 </div>

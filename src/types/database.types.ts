@@ -88,6 +88,7 @@ export type Database = {
           plan_id: number | null
           server_id: number | null
           service_id: number | null
+          service_tags_id: number | null
           users_id: number | null
         }
         Insert: {
@@ -99,6 +100,7 @@ export type Database = {
           plan_id?: number | null
           server_id?: number | null
           service_id?: number | null
+          service_tags_id?: number | null
           users_id?: number | null
         }
         Update: {
@@ -110,6 +112,7 @@ export type Database = {
           plan_id?: number | null
           server_id?: number | null
           service_id?: number | null
+          service_tags_id?: number | null
           users_id?: number | null
         }
         Relationships: [
@@ -146,6 +149,13 @@ export type Database = {
             columns: ["service_id"]
             isOneToOne: false
             referencedRelation: "service"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payload_locked_documents_rels_service_tags_fk"
+            columns: ["service_tags_id"]
+            isOneToOne: false
+            referencedRelation: "service_tags"
             referencedColumns: ["id"]
           },
           {
@@ -427,6 +437,7 @@ export type Database = {
           parent_id: number
           path: string
           plan_id: number | null
+          service_tags_id: number | null
         }
         Insert: {
           id?: number
@@ -434,6 +445,7 @@ export type Database = {
           parent_id: number
           path: string
           plan_id?: number | null
+          service_tags_id?: number | null
         }
         Update: {
           id?: number
@@ -441,6 +453,7 @@ export type Database = {
           parent_id?: number
           path?: string
           plan_id?: number | null
+          service_tags_id?: number | null
         }
         Relationships: [
           {
@@ -457,7 +470,35 @@ export type Database = {
             referencedRelation: "plan"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "service_rels_service_tags_fk"
+            columns: ["service_tags_id"]
+            isOneToOne: false
+            referencedRelation: "service_tags"
+            referencedColumns: ["id"]
+          },
         ]
+      }
+      service_tags: {
+        Row: {
+          created_at: string
+          id: number
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       users: {
         Row: {
