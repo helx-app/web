@@ -50,7 +50,9 @@ export default function RootLayout({
           defaultTheme="dark"
         >
           <ClientProvider>
-            {children}
+            <main className="font-ibmPlexSerif">
+              {children}
+            </main>
           </ClientProvider>
         </ThemeProvider>
       </body>

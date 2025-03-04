@@ -7,7 +7,7 @@ export default function Footer() {
                         <h3 className="text-2xl">
                             Helx
                         </h3>
-                        <p className="mt-5">
+                        <p className="mt-5 pr-3">
                             Helx is a platform that allows you to deploy your self-hosted applications without any restrictions. Scale freely, build endlessly.
                         </p>
                     </div>

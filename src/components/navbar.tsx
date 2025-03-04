@@ -74,20 +74,20 @@ const links: {
             href: "/blog",
             links: [],
         },
-        {
-            title: "Roadmap",
-            href: "/roadmap",
-            links: [],
-        }
+        // {
+        //     title: "Roadmap",
+        //     href: "/roadmap",
+        //     links: [],
+        // }
     ]
 
 export function Navbar() {
     return (
         <nav className="container flex items-center gap-x-5 justify-between">
             <div className="flex items-center gap-x-5">
-                <div className="flex items-center bg-background rounded-lg p-1">
+                <Link href={"/"} className="flex items-center bg-background rounded-lg p-1">
                     <Image src="/logo.png" width={32} height={32} alt="Logo" className="size-10" />
-                </div>
+                </Link>
                 <NavigationMenu className="hidden md:block">
                     <NavigationMenuList>
                         {links.map((link) => link.links.length > 0 ? (
