@@ -1,4 +1,4 @@
 import { createContext } from "react";
-import { AuthUser } from "@supabase/supabase-js"
+import { Session } from "@supabase/supabase-js"
 
-export const SessionContext = createContext<AuthUser | null>(null)
+export const SessionContext = createContext<Session | null>(null)

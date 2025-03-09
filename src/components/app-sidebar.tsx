@@ -165,7 +165,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           {
             logo: GalleryVerticalEnd,
             name: "Team",
-            plan: session?.email || "",
+            plan: session?.user.email || "",
           }
         ]} />
       </SidebarHeader>
@@ -182,8 +182,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarFooter>
         <NavUser user={{
           avatar: "",
-          email: session?.email || "",
-          name: session?.user_metadata.full_name || "",
+          email: session?.user.email || "",
+          name: session?.user.user_metadata.full_name || "",
         }} />
       </SidebarFooter>
       <SidebarRail />

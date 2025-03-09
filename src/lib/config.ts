@@ -44,3 +44,8 @@ export const s3Endpoint = process.env.S3_ENDPOINT;
 if (!s3Endpoint) {
     throw new Error("S3_ENDPOINT is not set");
 }
+
+export const apiUrl = process.env.API_URL;
+if (!apiUrl) {
+    throw new Error("API_URL is not set");
+}

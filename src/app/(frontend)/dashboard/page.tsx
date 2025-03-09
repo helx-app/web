@@ -38,7 +38,7 @@ export default function DashboardPage() {
                             framework={services.find((service) => service.id === project.service_id)?.name!}
                             id={project.id.toString()}
                             name={project.name}
-                            status={plans.find((plan) => plan.id === project.plan_id)?.name!}
+                            status={project.plan.name}
                         />
                     ))}
                 </div>

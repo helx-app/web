@@ -17,7 +17,7 @@ import {
 import { Card, CardContent, CardTitle } from "@/components/ui/card"
 import { Tables } from "@/types/database.types"
 import { SupabaseContext } from "@/context/SupabaseContext"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import { Select, SelectContent, SelectTrigger } from "@/components/ui/select"
 import { SelectValue } from "@radix-ui/react-select"
 import { getServiceById, ResponseBody as ServiceGetResponseBody } from "@/lib/deployhub/services/get"
@@ -25,60 +25,55 @@ import { startServiceById } from "@/lib/deployhub/services/controls/start"
 import { stopServiceById } from "@/lib/deployhub/services/controls/stop"
 import { restartServiceById } from "@/lib/deployhub/services/controls/restart"
 import Loading from "@/components/loading"
-import { getServiceEnvs, ResponseBody as ServiceEnvsResponseBody } from "@/lib/deployhub/services/envs/get"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
+import { SessionContext } from "@/context/SessionContext"
+import { deleteProject, getOneProjects, GetOneProjectsData, updateProject } from "@/lib/api/projects"
+import { EnvsData, getService, getServiceEnvs, ServiceData } from "@/lib/api/services"
+import { timeAgo } from "@/lib/common/time"
 
 const cleanUrl = (url: string) => url.replace(/:\d+$/, "");
 
 export default function ProjectPage() {
+    const router = useRouter()
     const { toast } = useToast()
     const params = useParams() as { id: string }
     const [activeTab, setActiveTab] = useState("applications")
-    const [project, setProject] = useState<Tables<"projects"> | null>(null)
+    const [project, setProject] = useState<GetOneProjectsData | null>(null)
     const supabase = useContext(SupabaseContext)
-    const [plans, setPlans] = useState<Tables<{ schema: 'payload' }, 'plan'>[] | []>([])
-    const [services, setServices] = useState<Tables<{ schema: 'payload' }, 'service'>[] | []>([])
     const [loaded, setLoaded] = useState(false)
-    const [domains, setDomains] = useState<Tables<"domains">[] | []>([])
-    const [serviceData, setServiceData] = useState<ServiceGetResponseBody | null>(null)
-    const [serviceEnvs, setServiceEnvs] = useState<ServiceEnvsResponseBody[] | []>([])
+    const [serviceData, setServiceData] = useState<ServiceData | null>(null)
+    const [serviceEnvs, setServiceEnvs] = useState<EnvsData[] | []>([])
+    const session = useContext(SessionContext)
 
     useEffect(() => {
-        if (!supabase) return
+        if (!supabase || !session) return
 
         const fetch = async () => {
             const [
                 { data: projectData },
-                { data: planData },
-                { data: serviceData },
             ] = await Promise.all([
-                supabase.from("projects")
-                    .select()
-                    .eq("id", params.id)
-                    .single(),
-                supabase
-                    .schema("payload")
-                    .from("plan")
-                    .select(),
-                supabase
-                    .schema("payload")
-                    .from("service")
-                    .select(),
+                getOneProjects(session.access_token, params.id),
             ])
 
             setProject(projectData)
-            setPlans(planData!)
-            setServices(serviceData!)
 
             const [
-                reqServiceData,
-                reqServiceEnvs
+                { data: reqServiceData, statusCode: serviceStatusCode },
+                { data: reqServiceEnvs, statusCode: envStatusCode },
             ] = await Promise.all([
-                getServiceById(projectData?.service_deploy_id!),
-                getServiceEnvs(projectData?.service_deploy_id!),
+                getService(session.access_token, projectData?.service_deploy_id!),
+                getServiceEnvs(session.access_token, projectData?.service_deploy_id!),
             ])
+
+            if (serviceStatusCode !== 200) {
+                throw new Error("Service not found")
+            }
+
+            if (envStatusCode !== 200) {
+                throw new Error("Environments not found")
+            }
 
             setServiceData(reqServiceData)
             setServiceEnvs(reqServiceEnvs)
@@ -86,12 +81,15 @@ export default function ProjectPage() {
 
         fetch()
             .catch((error) => {
-                console.error(error)
+                toast({
+                    title: "Failed to fetch project",
+                    description: "Failed to fetch project data, please try again later.",
+                })
             })
             .finally(() => {
                 setLoaded(true)
             })
-    }, [supabase])
+    }, [supabase, session])
 
     function start() {
         startServiceById(project!.service_deploy_id!)
@@ -123,6 +121,48 @@ export default function ProjectPage() {
             })
     }
 
+    function updateProjectAction() {
+        updateProject(session!.access_token, params.id, {
+            name: project!.name,
+        })
+            .then(({ statusCode }) => {
+                if (statusCode === 200) {
+                    return toast({
+                        title: "Project updated",
+                        description: "Project has been updated successfully.",
+                    })
+                }
+
+                throw new Error("Failed to update project")
+            }).catch((error) => {
+                toast({
+                    title: "Failed to update project",
+                    description: "Failed to update project data, please try again later.",
+                })
+            })
+    }
+
+    function deleteProjectAction() {
+        deleteProject(session!.access_token, params.id)
+            .then(({ success }) => {
+                if (!success) {
+                    throw new Error("Failed to delete project")
+                }
+
+                toast({
+                    title: "Project deleted",
+                    description: "Project has been deleted successfully.",
+                })
+
+                router.push("/dashboard")
+            }).catch((error) => {
+                toast({
+                    title: "Failed to delete project",
+                    description: "Failed to delete project data, please try again later.",
+                })
+            })
+    }
+
     if (!loaded) {
         return <Loading />
     }
@@ -134,12 +174,12 @@ export default function ProjectPage() {
                     <div className="flex items-center justify-between">
                         <div className="flex items-center">
                             <h1 className="text-3xl font-bold">{project!.name}</h1>
-                            <Badge variant={plans.find(p => p.id === project!.plan_id)!.name === "Free" ? "secondary" : "default"} className="ml-2">
-                                {plans.find(p => p.id === project!.plan_id)!.name}
+                            <Badge variant={project?.plan.name === "Free" ? "secondary" : "default"} className="ml-2">
+                                {project?.plan.name}
                             </Badge>
                         </div>
                         <div className="flex items-center space-x-4">
-                            <Link href={services.find(s => s.id === project!.service_id)!.docs_url} target="blank">
+                            <Link href={project?.service.docs_url!} target="blank">
                                 <Button variant="outline" className="flex items-center gap-x-2">
                                     <ExternalLink className="h-4 w-4" />
                                     Documentation
@@ -168,7 +208,7 @@ export default function ProjectPage() {
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
                     <TabsList>
                         <TabsTrigger value="applications">Applications</TabsTrigger>
-                        <TabsTrigger value="environments" disabled>Environments</TabsTrigger>
+                        <TabsTrigger value="environments">Environments</TabsTrigger>
                         <TabsTrigger value="control">Control</TabsTrigger>
                         <TabsTrigger value="settings">Settings</TabsTrigger>
                     </TabsList>
@@ -185,13 +225,9 @@ export default function ProjectPage() {
                                         </Badge>
                                     </CardTitle>
                                     <CardContent>
-                                        <p>
-                                            Created at: {new Date(app.created_at).toLocaleString()}
-                                        </p>
-
-                                        <dl className="mt-5 space-y-2">
+                                        <dl className="mb-5 space-y-2">
                                             <div className="flex justify-between">
-                                                <dt className="text-sm">Domain</dt>
+                                                <dt className="text-sm">Link</dt>
                                                 <dd className="text-sm font-medium">
                                                     <Link href={cleanUrl(app.fqdn)} target="blank" className="flex items-center">
                                                         <ExternalLink className="h-4 w-4 mr-1" />
@@ -200,6 +236,12 @@ export default function ProjectPage() {
                                                 </dd>
                                             </div>
                                         </dl>
+                                        <div className="flex items-center justify-end text-sm text-muted-foreground">
+                                            <Clock className="h-4 w-4 mr-1" />
+                                            <span>
+                                                {timeAgo(app.created_at)}
+                                            </span>
+                                        </div>
                                     </CardContent>
                                 </Card>
                             ))}
@@ -207,7 +249,7 @@ export default function ProjectPage() {
                     </TabsContent>
 
                     <TabsContent value="environments">
-                        <Card>
+                        <Card className="max-w-xl">
                             <CardTitle className="p-6">
                                 Environments
                             </CardTitle>
@@ -235,42 +277,59 @@ export default function ProjectPage() {
                     </TabsContent>
 
                     <TabsContent value="control">
-                        <div className="grid gap-4 md:grid-cols-2">
-                            <Card className="">
-                                <CardTitle className="p-6">
-                                    Controls
-                                </CardTitle>
-                                <CardContent>
-                                    <div className="flex gap-4">
-                                        <Button variant={"default"} onClick={start}>
-                                            Start
-                                        </Button>
-                                        <Button variant={"destructive"} onClick={stop}>
-                                            Stop
-                                        </Button>
-                                        <Button variant={"secondary"} onClick={restart}>
-                                            Restart
-                                        </Button>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </div>
+                        <Card className="max-w-xl">
+                            <CardTitle className="p-6">
+                                Controls
+                            </CardTitle>
+                            <CardContent>
+                                <div className="flex gap-4">
+                                    <Button variant={"default"} onClick={start} disabled={serviceData?.status.includes("running")}>
+                                        Start
+                                    </Button>
+                                    <Button variant={"destructive"} onClick={stop} disabled={!serviceData?.status.includes("running")}>
+                                        Stop
+                                    </Button>
+                                    <Button variant={"secondary"} onClick={restart}>
+                                        Restart
+                                    </Button>
+                                </div>
+                            </CardContent>
+                        </Card>
                     </TabsContent>
 
                     <TabsContent value="settings">
-                        <div className="grid gap-4 md:grid-cols-2">
-                            <Card className="">
-                                <CardTitle className="p-6">
-                                    Settings
-                                </CardTitle>
-                                <CardContent>
-                                    <div className="grid w-full max-w-sm items-center gap-1.5">
-                                        <Label htmlFor="projectName">Project name</Label>
-                                        <Input type="text" id="projectName" placeholder="projectName" value={project?.name} readOnly />
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </div>
+                        <Card className="max-w-xl">
+                            <CardTitle className="p-6">
+                                Settings
+                            </CardTitle>
+                            <CardContent className="space-y-4">
+                                <div className="grid lg:grid-cols-2 w-full items-center gap-1.5">
+                                    <Label htmlFor="projectName">Project name</Label>
+                                    <Input
+                                        type="text"
+                                        id="projectName"
+                                        placeholder="Project name"
+                                        value={project?.name}
+                                        onChange={(e) => setProject(prev => ({ ...prev!, name: e.target.value }))}
+                                    />
+                                </div>
+
+                                <Button variant="default" className="w-full" onClick={updateProjectAction}>
+                                    Save
+                                </Button>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="max-w-xl mt-10">
+                            <CardTitle className="p-6">
+                                Danger zone
+                            </CardTitle>
+                            <CardContent className="space-y-4">
+                                <Button variant="default" className="w-full" onClick={deleteProjectAction}>
+                                    Delete project
+                                </Button>
+                            </CardContent>
+                        </Card>
                     </TabsContent>
                 </Tabs>
             </main>

@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { MoreHorizontal, GitBranch, Clock, Package } from "lucide-react"
 import Image from "next/image"
+import { timeAgo } from "@/lib/common/time"
 
 interface ProjectCardProps {
     id: string
@@ -13,7 +14,7 @@ interface ProjectCardProps {
     description: string
     domain: string
     status: string
-    createdAt: string
+    createdAt: Date
     framework: string
 }
 
@@ -41,11 +42,7 @@ export function ProjectCard({ id, name, description, domain, status, createdAt, 
                         <div className="flex items-center">
                             <Clock className="h-4 w-4 mr-1" />
                             <span>
-                                {new Date(createdAt).toLocaleDateString("en-US", {
-                                    year: "numeric",
-                                    month: "short",
-                                    day: "numeric",
-                                })}
+                                {timeAgo(createdAt)}
                             </span>
                         </div>
                     </div>

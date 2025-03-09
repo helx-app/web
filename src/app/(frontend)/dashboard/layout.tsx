@@ -32,6 +32,7 @@ import { ProjectsContext } from "@/context/ProjectsContext";
 import Loading from "@/components/loading";
 import Link from "next/link";
 import Image from "next/image";
+import { getAllProjects, GetAllProjectsData } from "@/lib/api/projects";
 
 export default function Layout({
     children
@@ -46,7 +47,7 @@ export default function Layout({
     const [session, setSession] = useState<Session | null>(null);
     const [plans, setPlans] = useState<Tables<{ schema: 'payload' }, 'plan'>[] | []>([])
     const [services, setServices] = useState<Service[] | []>([])
-    const [projects, setProjects] = useState<Tables<"projects">[] | []>([])
+    const [projects, setProjects] = useState<GetAllProjectsData[] | []>([])
 
     const [loaded, setLoaded] = useState(false)
 
@@ -55,8 +56,15 @@ export default function Layout({
 
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
             (event, currentSession) => {
-                console.log(event)
                 switch (event) {
+                    case "SIGNED_IN":
+                        if (session) {
+                            const currentTime = Math.floor(Date.now() / 1000);
+                            if (session.expires_at && (session.expires_at > currentTime || session.expires_at < currentTime + 600)) {
+                                setSession(currentSession);
+                            }
+                        }
+                        break;
                     case "SIGNED_OUT":
                         router.push("/sign-in")
                         setSession(null)
@@ -65,7 +73,6 @@ export default function Layout({
                         if (!currentSession?.user) {
                             return router.push("/sign-in")
                         }
-
                         setSession(currentSession)
                         break;
                     default:
@@ -79,25 +86,23 @@ export default function Layout({
     }, [supabase])
 
     useEffect(() => {
-        if (!supabase) return
+        if (!session || !supabase) return
 
         const fetchData = async () => {
+            const jwt = session?.access_token
+
             try {
                 const [
-                    { data: projectData, error: projectError },
-                    { data: planData, error: planError },
+                    { data: projectData, statusCode: projectStatus },
                     servicesData
                 ] = await Promise.all([
-                    supabase.from("projects").select(),
-                    supabase.schema("payload").from("plan").select(),
+                    getAllProjects(jwt!),
                     getServices()
                 ])
 
-                if (projectError) throw projectError
-                if (planError) throw planError
+                if (projectStatus !== 200) throw new Error("Failed to fetch projects")
 
                 setProjects(projectData)
-                setPlans(planData)
                 setServices(servicesData)
             } catch (error: PostgrestError | any) {
                 toast({
@@ -110,7 +115,7 @@ export default function Layout({
         }
 
         fetchData()
-    }, [supabase])
+    }, [supabase, session])
 
     if (!supabase || !loaded) {
         return (
@@ -127,7 +132,7 @@ export default function Layout({
             <ProjectsContext.Provider value={projects}>
                 <ServicesContext.Provider value={services}>
                     <PlansContext.Provider value={plans}>
-                        <SessionContext.Provider value={session?.user!}>
+                        <SessionContext.Provider value={session}>
                             {children}
                         </SessionContext.Provider>
                     </PlansContext.Provider>
