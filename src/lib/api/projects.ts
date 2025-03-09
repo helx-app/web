@@ -133,3 +133,21 @@ export async function deleteProject(jwt: string, id: string): Promise<CommonProj
 
     return data
 }
+
+export interface CreateProjectRequest {
+    type: string;
+    name: string;
+    plan_id: number;
+    server_id: number;
+    service_id: number;
+}
+
+export async function createProject(jwt: string, data: CreateProjectRequest): Promise<CommonProjectResponse> {
+    const { data: response } = await axios.post<CommonProjectResponse>(`${apiUrl}/projects`, data, {
+        headers: {
+            Authorization: `Bearer ${jwt}`
+        }
+    })
+
+    return response
+}

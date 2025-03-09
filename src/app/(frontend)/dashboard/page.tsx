@@ -28,9 +28,9 @@ export default function DashboardPage() {
                         </div>
                     )}
 
-                    {projects.map((project) => (
+                    {projects.map((project, index) => (
                         <ProjectCard
-                            key={project.id}
+                            key={index}
                             createdAt={project.created_at}
                             description={services.find((service) => service.id === project.service_id)?.description!}
                             domain=""

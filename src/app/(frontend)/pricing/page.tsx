@@ -86,7 +86,7 @@ export default function Page() {
                                 </thead>
                                 <tbody>
                                     {features.map((feature, index) => (
-                                        <tr key={feature.name} className={index % 2 === 0 ? "bg-card/30" : "bg-card/10"}>
+                                        <tr key={index} className={index % 2 === 0 ? "bg-card/30" : "bg-card/10"}>
                                             <td className="p-4 font-medium">{feature.name}</td>
                                             <td className="p-4 text-center">
                                                 {typeof feature.free === "boolean" ? (

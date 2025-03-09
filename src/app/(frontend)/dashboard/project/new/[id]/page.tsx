@@ -17,7 +17,6 @@ import {
     FormMessage,
 } from "@/components/ui/form"
 import { SupabaseContext } from "@/context/SupabaseContext"
-import { createProject } from "@/lib/deployhub/projects/create"
 import { useToast } from "@/hooks/use-toast"
 import { Card } from "@/components/ui/card"
 import getPlans from "@/lib/payload/getPlans"
@@ -26,6 +25,8 @@ import getServers from "@/lib/payload/getServers"
 import { createService } from "@/lib/deployhub/services/create"
 import { useParams, useRouter } from "next/navigation"
 import { getServiceBySlug } from "@/lib/payload/getServices"
+import { SessionContext } from "@/context/SessionContext"
+import { createProject } from "@/lib/api/projects"
 
 const formSchema = z.object({
     name: z.string().min(2, {
@@ -47,6 +48,7 @@ export default function NewProjectPage() {
     const params = useParams() as { id: string }
     const [serviceData, setServiceData] = useState<Service | null>(null)
     const router = useRouter()
+    const session = useContext(SessionContext)
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -70,50 +72,26 @@ export default function NewProjectPage() {
     }, [])
 
     async function onSubmit(values: z.infer<typeof formSchema>) {
-        const user = await supabase?.auth.getUser()
+        if (!session) return
 
-        if (!user?.data.user?.id) {
-            return toast({
-                title: "Error",
-                description: "User ID not found.",
-            })
-        }
-
-        const project = await createProject({
-            name: `${values.name}`,
-            description: `User ID: ${user?.data.user?.id}`,
-        })
-
-        const server = servers.find((server) => server.id === parseInt(values.location))
-
-        const service = await createService({
-            environment_name: "production",
-            project_uuid: project.uuid,
-            server_uuid: server?.server_id.toString()!,
-            type: params.id.toLowerCase(),
-            instant_deploy: true,
-        })
-
-        const projectData = await supabase?.from("projects").insert({
+        await createProject(session.access_token, {
             name: values.name,
-            user_id: user?.data.user?.id,
-            project_id: project.uuid,
             plan_id: parseInt(values.plan),
             server_id: parseInt(values.location),
-            service_id: serviceData?.id!,
-            service_deploy_id: service.uuid,
-        })
-            .select()
-            .single()
-
-        await Promise.all(service.domains.map(async (domain) => {
-            await supabase?.from("domains").insert({
-                project_id: projectData?.data?.id!,
-                url: domain,
+            service_id: serviceData!.id,
+            type: serviceData!.slug
+        }).then(() => {
+            router.push("/dashboard")
+            toast({
+                title: "Project created",
+                description: "Your project has been created successfully.",
             })
-        }))
-
-        router.push("/dashboard")
+        }).catch((error) => {
+            toast({
+                title: "An error occurred",
+                description: error.message,
+            })
+        })
     }
 
     useEffect(() => {
@@ -128,7 +106,7 @@ export default function NewProjectPage() {
 
     return (
         <div className="min-h-screen">
-            <Card className="p-6">
+            <Card className="p-6 max-w-xl">
                 <h1 className="text-3xl font-bold mb-8">Create a New Project</h1>
 
                 <Form {...form}>

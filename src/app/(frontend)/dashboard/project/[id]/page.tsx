@@ -52,10 +52,12 @@ export default function ProjectPage() {
 
         const fetch = async () => {
             const [
-                { data: projectData },
+                { data: projectData, success: projectSuccess },
             ] = await Promise.all([
                 getOneProjects(session.access_token, params.id),
             ])
+
+            if (!projectSuccess) return router.push("/dashboard")
 
             setProject(projectData)
 
@@ -81,8 +83,9 @@ export default function ProjectPage() {
 
         fetch()
             .catch((error) => {
+                router.push("/dashboard")
                 toast({
-                    title: "Failed to fetch project",
+                    title: "Failed to fetch data",
                     description: "Failed to fetch project data, please try again later.",
                 })
             })
@@ -148,11 +151,6 @@ export default function ProjectPage() {
                 if (!success) {
                     throw new Error("Failed to delete project")
                 }
-
-                toast({
-                    title: "Project deleted",
-                    description: "Project has been deleted successfully.",
-                })
 
                 router.push("/dashboard")
             }).catch((error) => {

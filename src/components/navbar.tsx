@@ -90,16 +90,16 @@ export function Navbar() {
                 </Link>
                 <NavigationMenu className="hidden md:block">
                     <NavigationMenuList>
-                        {links.map((link) => link.links.length > 0 ? (
-                            <NavigationMenuItem key={link.title}>
+                        {links.map((link, index) => link.links.length > 0 ? (
+                            <NavigationMenuItem key={index}>
                                 <NavigationMenuTrigger className="bg-transparent">
                                     {link.title}
                                 </NavigationMenuTrigger>
                                 <NavigationMenuContent>
                                     <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px] ">
-                                        {link.links.map((component) => (
+                                        {link.links.map((component, index) => (
                                             <ListItem
-                                                key={component.title}
+                                                key={index}
                                                 title={component.title}
                                                 href={component.href}
                                             >
@@ -110,7 +110,7 @@ export function Navbar() {
                                 </NavigationMenuContent>
                             </NavigationMenuItem>
                         ) : (
-                            <NavigationMenuItem key={link.title}>
+                            <NavigationMenuItem key={index}>
                                 <Link href={link.href!} legacyBehavior passHref className="bg-transparent">
                                     <NavigationMenuLink className={navigationMenuTriggerStyle({
                                         className: "bg-transparent",
@@ -137,8 +137,8 @@ export function Navbar() {
                 <DrawerContent className="h-3/4">
                     <DrawerTitle className="px-6 py-8 flex flex-col gap-y-3">
                         {
-                            links.map((link) => link.links.length > 0 ? (
-                                <div key={link.title} className="border-b pb-3">
+                            links.map((link, index) => link.links.length > 0 ? (
+                                <div key={index} className="border-b pb-3">
                                     <p className="font-semibold">{link.title}</p>
                                     <div className="flex flex-col gap-y-3 mt-3 *:font-extralight">
                                         {
@@ -151,7 +151,7 @@ export function Navbar() {
                                     </div>
                                 </div>
                             ) : (
-                                <Link href={link.href!} key={link.title}>
+                                <Link href={link.href!} key={index}>
                                     {link.title}
                                 </Link>
                             ))
