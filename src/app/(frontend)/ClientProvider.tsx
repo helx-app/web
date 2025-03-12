@@ -41,7 +41,7 @@ export default function ClientProvider({
             (event) => {
                 switch (event) {
                     case "PASSWORD_RECOVERY":
-                        router.push("/forgot-reset")
+                        router.push("/password-reset")
                         break;
                     default:
                         break;
