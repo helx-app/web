@@ -36,7 +36,9 @@ export default function Page() {
     })
 
     function onSubmit(values: z.infer<typeof formSchema>) {
-        supabase?.auth.resetPasswordForEmail(values.email).then((user) => {
+        supabase?.auth.resetPasswordForEmail(values.email, {
+            redirectTo: `${window.location.origin}/sign-in`
+        }).then((user) => {
             if (user.error) {
                 form.setError("email", {
                     message: user.error.message
