@@ -17,12 +17,10 @@ export interface GetAllProjectsData {
     user_id: string;
     project_id: string;
     name: string;
-    plan_id: number;
     server_id: number;
     service_id: number;
     id: string;
     service_deploy_id: string;
-    plan: Plan;
     server: Server;
 }
 
@@ -137,7 +135,7 @@ export async function deleteProject(jwt: string, id: string): Promise<CommonProj
 export interface CreateProjectRequest {
     type: string;
     name: string;
-    plan_id: number;
+    team_id: string;
     server_id: number;
     service_id: number;
 }

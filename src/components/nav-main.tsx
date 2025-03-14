@@ -31,7 +31,8 @@ export function NavMain({
       title: string
       url: string
       icon?: LucideIcon
-    }[]
+    }[],
+    disabled?: false | boolean
   }[]
 }) {
   return (
@@ -44,6 +45,7 @@ export function NavMain({
             asChild
             defaultOpen={item.isActive}
             className="group/collapsible"
+            disabled={item.disabled}
           >
             <SidebarMenuItem>
               <CollapsibleTrigger asChild>

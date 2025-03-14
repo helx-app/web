@@ -24,150 +24,125 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { useContext } from "react"
+import { useContext, useEffect } from "react"
 import { SessionContext } from "@/context/SessionContext"
 import { ProjectsContext } from "@/context/ProjectsContext"
 import { ServicesContext } from "@/context/ServicesContext"
 import { Media } from "@/payload-types"
-
-// This is sample data.
-const data = {
-  navMain: [
-    {
-      title: "Create Project",
-      url: "#",
-      icon: Folder,
-      isActive: true,
-      items: [
-        {
-          title: "Create New",
-          url: "/dashboard/project/new",
-          icon: Plus,
-        }
-      ],
-    },
-    {
-      title: "Applications",
-      url: "#",
-      icon: LayoutGrid,
-      isActive: false,
-      items: [
-        {
-          title: "List App",
-          url: "/dashboard/applications",
-          icon: List,
-        },
-        {
-          title: "Request App",
-          url: "#",
-          icon: FilePlus,
-        }
-      ],
-    },
-    {
-      title: "Database",
-      url: "#",
-      icon: DatabaseIcon,
-      items: [
-        {
-          title: "Coming Soon",
-          url: "#",
-          icon: Clock,
-        }
-        // {
-        //   title: "Deploy Database",
-        //   url: "#",
-        //   icon: Plus,
-        // },
-        // {
-        //   title: "Request Database",
-        //   url: "#",
-        //   icon: FilePlus,
-        // }
-      ],
-    },
-    {
-      title: "Documentation",
-      url: "#",
-      icon: BookOpen,
-      items: [
-        {
-          title: "Coming Soon",
-          url: "#",
-          icon: Clock,
-        }
-        // {
-        //   title: "Introduction",
-        //   url: "#",
-        //   icon: LayoutGrid,
-        // },
-        // {
-        //   title: "Get Started",
-        //   url: "#",
-        //   icon: LayoutGrid,
-        // },
-        // {
-        //   title: "Tutorials",
-        //   url: "#",
-        //   icon: LayoutGrid,
-        // },
-        // {
-        //   title: "Changelog",
-        //   url: "#",
-        //   icon: LayoutGrid,
-        // },
-      ],
-    },
-    {
-      title: "Settings",
-      url: "#",
-      icon: Settings2,
-      items: [
-        {
-          title: "Coming Soon",
-          url: "#",
-          icon: Clock,
-        }
-        // {
-        //   title: "General",
-        //   url: "#",
-        //   icon: LayoutGrid,
-        // },
-        // {
-        //   title: "Team",
-        //   url: "#",
-        //   icon: LayoutGrid,
-        // },
-        // {
-        //   title: "Billing",
-        //   url: "#",
-        //   icon: LayoutGrid,
-        // },
-        // {
-        //   title: "Limits",
-        //   url: "#",
-        //   icon: LayoutGrid,
-        // },
-      ],
-    },
-  ]
-}
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { getAllTeams } from "@/lib/api/teams"
+import { useTeamQuery } from "@/lib/query/teamsQuery"
+import { useParams } from "next/navigation"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const session = useContext(SessionContext)
   const projects = useContext(ProjectsContext)
   const services = useContext(ServicesContext)
+  const queryClient = useQueryClient()
+  const teams = useTeamQuery(!!session, session?.access_token!)
+  const params = useParams() as { id: string }
+
+  const data = {
+    navMain: [
+      {
+        title: "Create Project",
+        url: "#",
+        icon: Folder,
+        isActive: false,
+        items: [
+          {
+            title: "Create New",
+            url: `/dashboard/teams/${params.id}/projects/new`,
+            icon: Plus,
+          }
+        ],
+        disabled: params.id ? false : true,
+      },
+      {
+        title: "Applications",
+        url: "#",
+        icon: LayoutGrid,
+        isActive: false,
+        items: [
+          {
+            title: "List App",
+            url: "/dashboard/applications",
+            icon: List,
+          },
+          {
+            title: "Request App",
+            url: "#",
+            icon: FilePlus,
+          }
+        ],
+      },
+      {
+        title: "Database",
+        url: "#",
+        icon: DatabaseIcon,
+        items: [
+          {
+            title: "Coming Soon",
+            url: "#",
+            icon: Clock,
+          }
+          // {
+          //   title: "Deploy Database",
+          //   url: "#",
+          //   icon: Plus,
+          // },
+          // {
+          //   title: "Request Database",
+          //   url: "#",
+          //   icon: FilePlus,
+          // }
+        ],
+      },
+      {
+        title: "Documentation",
+        url: "#",
+        icon: BookOpen,
+        items: [
+          {
+            title: "Coming Soon",
+            url: "#",
+            icon: Clock,
+          }
+        ],
+      },
+      {
+        title: "Settings",
+        url: "#",
+        icon: Settings2,
+        items: [
+          {
+            title: "Coming Soon",
+            url: "#",
+            icon: Clock,
+          }
+        ],
+      },
+    ]
+  }
 
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={[
-          {
+        <TeamSwitcher teams={teams?.data?.data && teams.data.data.length > 0 ?
+          teams.data.data.map((t) => (
+            {
+              name: t.team_name,
+              logo: GalleryVerticalEnd,
+              plan: t.plan.name,
+              id: t.id,
+            }
+          )) : [{
+            name: "Select Team",
             logo: GalleryVerticalEnd,
-            name: "Team",
-            plan: session?.user.email || "",
-          }
-        ]} />
+            plan: "",
+            id: "",
+          }]
+        } />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />

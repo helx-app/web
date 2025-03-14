@@ -16,25 +16,20 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form"
-import { SupabaseContext } from "@/context/SupabaseContext"
 import { useToast } from "@/hooks/use-toast"
 import { Card } from "@/components/ui/card"
-import getPlans from "@/lib/payload/getPlans"
-import { Plan, Server, Service } from "@/payload-types"
+import { Service } from "@/payload-types"
 import getServers from "@/lib/payload/getServers"
-import { createService } from "@/lib/deployhub/services/create"
 import { useParams, useRouter } from "next/navigation"
 import { getServiceBySlug } from "@/lib/payload/getServices"
 import { SessionContext } from "@/context/SessionContext"
 import { createProject } from "@/lib/api/projects"
+import { useQuery } from "@tanstack/react-query"
 
 const formSchema = z.object({
     name: z.string().min(2, {
         message: "Project name must be at least 2 characters."
     }).max(50),
-    plan: z.string().nonempty({
-        message: "Please select a plan."
-    }),
     location: z.string().nonempty({
         message: "Please select a location."
     }),
@@ -42,29 +37,29 @@ const formSchema = z.object({
 
 export default function NewProjectPage() {
     const { toast } = useToast()
-    const supabase = useContext(SupabaseContext)
-    const [plans, setPlans] = useState<Plan[]>([])
-    const [servers, setServers] = useState<Server[]>([])
-    const params = useParams() as { id: string }
+    const params = useParams() as { serviceId: string, teamId: string }
     const [serviceData, setServiceData] = useState<Service | null>(null)
     const router = useRouter()
     const session = useContext(SessionContext)
+    const servers = useQuery({
+        queryKey: ["servers"],
+        queryFn: getServers,
+    })
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             name: "",
-            plan: "",
             location: ""
         },
     })
 
     useEffect(() => {
         (async () => {
-            const service = await getServiceBySlug(params.id)
+            const service = await getServiceBySlug(params.serviceId)
 
             if (!service) {
-                return router.push("/dashboard")
+                return router.push(`/dashboard/teams/${params.teamId}/projects`)
             }
 
             setServiceData(service)
@@ -76,10 +71,10 @@ export default function NewProjectPage() {
 
         await createProject(session.access_token, {
             name: values.name,
-            plan_id: parseInt(values.plan),
             server_id: parseInt(values.location),
             service_id: serviceData!.id,
-            type: serviceData!.slug
+            type: serviceData!.slug,
+            team_id: params.teamId
         }).then(() => {
             router.push("/dashboard")
             toast({
@@ -93,16 +88,6 @@ export default function NewProjectPage() {
             })
         })
     }
-
-    useEffect(() => {
-        (async () => {
-            const plans = await getPlans()
-            setPlans(plans)
-
-            const servers = await getServers()
-            setServers(servers)
-        })()
-    }, [])
 
     return (
         <div className="min-h-screen">
@@ -129,42 +114,18 @@ export default function NewProjectPage() {
                         />
                         <FormField
                             control={form.control}
-                            name="plan"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Plan</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={plans.length === 0}>
-                                        <FormControl>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select a plan" />
-                                            </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                            {plans.map((plan) => (
-                                                <SelectItem key={plan.id} value={plan.id.toString()} className="cursor-pointer">
-                                                    {plan.name} - ${plan.price}/month
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
                             name="location"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Location</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={servers.length === 0}>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={servers.isPending}>
                                         <FormControl>
                                             <SelectTrigger>
                                                 <SelectValue placeholder="Select a location" />
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            {servers.map((server) => (
+                                            {!servers.isPending && servers.data!.map((server) => (
                                                 <SelectItem key={server.id} value={server.id.toString()} className="cursor-pointer" disabled={!server.available}>
                                                     {server.name}
                                                 </SelectItem>

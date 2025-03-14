@@ -110,11 +110,9 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <Button variant={"ghost"} className="flex items-center gap-2 p-0" onClick={() => supabase?.auth.signOut()}>
-                <LogOut />
-                Log out
-              </Button>
+            <DropdownMenuItem onClick={() => supabase?.auth.signOut()} className="cursor-pointer">
+              <LogOut />
+              Log out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

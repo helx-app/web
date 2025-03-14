@@ -38,6 +38,10 @@ export const Plans: CollectionConfig = {
                 {
                     name: 'memory',
                     type: "text",
+                },
+                {
+                    name: 'max_projects',
+                    type: "number"
                 }
             ]
         }

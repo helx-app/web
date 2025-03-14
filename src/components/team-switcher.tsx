@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sidebar"
 import { Button } from "./ui/button"
 import Image from "next/image"
+import Link from "next/link"
 
 export function TeamSwitcher({
   teams,
@@ -28,6 +29,7 @@ export function TeamSwitcher({
     name: string
     logo: React.ElementType
     plan: string
+    id: string
   }[]
 }) {
   const { isMobile } = useSidebar()
@@ -64,17 +66,17 @@ export function TeamSwitcher({
               Teams
             </DropdownMenuLabel>
             {teams.map((team, index) => (
-              <DropdownMenuItem
-                key={team.name}
-                onClick={() => setActiveTeam(team)}
-                className="gap-2 p-2"
-              >
-                <div className="flex size-6 items-center justify-center rounded-sm border">
-                  <team.logo className="size-4 shrink-0" />
-                </div>
-                {team.name}
-                <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
-              </DropdownMenuItem>
+              <Link key={index} href={`/dashboard/teams/${team.id}/projects`}>
+                <DropdownMenuItem
+                  key={team.name}
+                  className="gap-2 p-2 cursor-pointer"
+                >
+                  <div className="flex size-6 items-center justify-center rounded-sm border">
+                    <team.logo className="size-4 shrink-0" />
+                  </div>
+                  {team.name}
+                </DropdownMenuItem>
+              </Link>
             ))}
             <DropdownMenuSeparator />
             <DropdownMenuItem className="gap-2 p-2" disabled>

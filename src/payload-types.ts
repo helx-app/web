@@ -168,6 +168,7 @@ export interface Plan {
   limits: {
     cpus?: string | null;
     memory?: string | null;
+    max_projects?: number | null;
     id?: string | null;
   }[];
   updatedAt: string;
@@ -338,6 +339,7 @@ export interface PlanSelect<T extends boolean = true> {
     | {
         cpus?: T;
         memory?: T;
+        max_projects?: T;
         id?: T;
       };
   updatedAt?: T;

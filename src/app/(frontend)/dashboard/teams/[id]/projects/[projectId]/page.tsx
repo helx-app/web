@@ -38,7 +38,7 @@ const cleanUrl = (url: string) => url.replace(/:\d+$/, "");
 export default function ProjectPage() {
     const router = useRouter()
     const { toast } = useToast()
-    const params = useParams() as { id: string }
+    const params = useParams() as { projectId: string }
     const [activeTab, setActiveTab] = useState("applications")
     const [project, setProject] = useState<GetOneProjectsData | null>(null)
     const supabase = useContext(SupabaseContext)
@@ -54,7 +54,7 @@ export default function ProjectPage() {
             const [
                 { data: projectData, success: projectSuccess },
             ] = await Promise.all([
-                getOneProjects(session.access_token, params.id),
+                getOneProjects(session.access_token, params.projectId),
             ])
 
             if (!projectSuccess) return router.push("/dashboard")
@@ -125,7 +125,7 @@ export default function ProjectPage() {
     }
 
     function updateProjectAction() {
-        updateProject(session!.access_token, params.id, {
+        updateProject(session!.access_token, params.projectId, {
             name: project!.name,
         })
             .then(({ statusCode }) => {
@@ -146,7 +146,7 @@ export default function ProjectPage() {
     }
 
     function deleteProjectAction() {
-        deleteProject(session!.access_token, params.id)
+        deleteProject(session!.access_token, params.projectId)
             .then(({ success }) => {
                 if (!success) {
                     throw new Error("Failed to delete project")
@@ -172,9 +172,6 @@ export default function ProjectPage() {
                     <div className="flex items-center justify-between">
                         <div className="flex items-center">
                             <h1 className="text-3xl font-bold">{project!.name}</h1>
-                            <Badge variant={project?.plan.name === "Free" ? "secondary" : "default"} className="ml-2">
-                                {project?.plan.name}
-                            </Badge>
                         </div>
                         <div className="flex items-center space-x-4">
                             <Link href={project?.service.docs_url!} target="blank">

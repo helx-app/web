@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import posthog from 'posthog-js'
-import { PostHogProvider as PHProvider } from 'posthog-js/react'
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import SuspendedPostHogPageView from "@/app/(frontend)/PostHogPageView";
 import { useRouter } from "next/navigation";
 
@@ -16,6 +16,15 @@ export default function ClientProvider({
 }: {
     children: React.ReactNode;
 }) {
+    const queryClient = new QueryClient({
+        defaultOptions: {
+            queries: {
+                refetchOnWindowFocus: false,
+                refetchOnMount: false,
+                refetchOnReconnect: false,
+            }
+        }
+    });
     const [supabase, setSupabase] = useState<SupabaseClient<Database> | null>(null);
     const router = useRouter()
 
@@ -57,10 +66,12 @@ export default function ClientProvider({
 
     return (
         <>
-            <SupabaseContext.Provider value={supabase}>
-                <SuspendedPostHogPageView />
-                {children}
-            </SupabaseContext.Provider>
+            <QueryClientProvider client={queryClient}>
+                <SupabaseContext.Provider value={supabase}>
+                    <SuspendedPostHogPageView />
+                    {children}
+                </SupabaseContext.Provider>
+            </QueryClientProvider>
         </>
     )
 } 

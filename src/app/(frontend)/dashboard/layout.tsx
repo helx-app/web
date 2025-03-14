@@ -23,7 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { SessionContext } from "@/context/SessionContext";
 import { Tables } from "@/types/database.types"
-import { Media, Service } from "@/payload-types"
+import { Media, Plan, Service } from "@/payload-types"
 import getServices from "@/lib/payload/getServices";
 import { useToast } from "@/hooks/use-toast";
 import { PlansContext } from "@/context/PlansContext";
@@ -33,6 +33,24 @@ import Loading from "@/components/loading";
 import Link from "next/link";
 import Image from "next/image";
 import { getAllProjects, GetAllProjectsData } from "@/lib/api/projects";
+import { useTeamQuery } from "@/lib/query/teamsQuery";
+import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import LiquidChrome from "@/components/LiquidChrome/LiquidChrome";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useMutation } from "@tanstack/react-query";
+import { postTeam } from "@/lib/api/teams";
+import getPlans from "@/lib/payload/getPlans";
+
+const formSchema = z.object({
+    teamName: z.string()
+        .min(3, {
+            message: "Team name must be at least 3 characters."
+        })
+})
 
 export default function Layout({
     children
@@ -45,11 +63,36 @@ export default function Layout({
     const { toast } = useToast()
 
     const [session, setSession] = useState<Session | null>(null);
-    const [plans, setPlans] = useState<Tables<{ schema: 'payload' }, 'plan'>[] | []>([])
+    const [plans, setPlans] = useState<Plan[] | []>([])
     const [services, setServices] = useState<Service[] | []>([])
     const [projects, setProjects] = useState<GetAllProjectsData[] | []>([])
 
+    const teams = useTeamQuery(!!session, session?.access_token!)
+
     const [loaded, setLoaded] = useState(false)
+
+    const form = useForm<z.infer<typeof formSchema>>({
+        resolver: zodResolver(formSchema),
+        defaultValues: {
+            teamName: "",
+        },
+    })
+
+    const teamMutation = useMutation({
+        mutationKey: ["teams"],
+        mutationFn(data: z.infer<typeof formSchema>) {
+            return postTeam(session?.access_token!, {
+                team_name: data.teamName,
+                plan_id: plans.find(plan => plan.name.toLowerCase() === "free")!.id
+            })
+        }
+    })
+
+    function onSubmit(values: z.infer<typeof formSchema>) {
+        teamMutation.mutate({
+            teamName: values.teamName
+        })
+    }
 
     useEffect(() => {
         if (!supabase) return;
@@ -94,16 +137,19 @@ export default function Layout({
             try {
                 const [
                     { data: projectData, statusCode: projectStatus },
-                    servicesData
+                    servicesData,
+                    plansData
                 ] = await Promise.all([
                     getAllProjects(jwt!),
-                    getServices()
+                    getServices(),
+                    getPlans()
                 ])
 
                 if (projectStatus !== 200) throw new Error("Failed to fetch projects")
 
                 setProjects(projectData)
                 setServices(servicesData)
+                setPlans(plansData)
             } catch (error: PostgrestError | any) {
                 toast({
                     title: "Error",
@@ -117,7 +163,7 @@ export default function Layout({
         fetchData()
     }, [supabase, session])
 
-    if (!supabase || !loaded) {
+    if (!supabase || !loaded || teamMutation.isPending) {
         return (
             <Loading />
         );
@@ -138,6 +184,46 @@ export default function Layout({
                     </PlansContext.Provider>
                 </ServicesContext.Provider>
             </ProjectsContext.Provider>
+        )
+    }
+
+    if (teams.data?.data.length === 0) {
+        return (
+            <main className="relative overflow-clip">
+                <LiquidChrome className="w-full h-screen absolute top-0 z-0" interactive={false}
+                    baseColor={[.45, .1, .2]} />
+                <section className="flex items-center justify-center h-screen container relative z-10">
+                    <Card className="pt-6 w-full max-w-md">
+                        <CardTitle className="px-6">
+                            Let's create your first team
+                        </CardTitle>
+                        <CardDescription className="px-6 mt-2">
+                            Teams are a great way to organize your projects. Create a team to get started.
+                        </CardDescription>
+                        <CardContent className="mt-5">
+                            <Form {...form} >
+                                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+                                    <FormField
+                                        name="teamName"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Team name</FormLabel>
+                                                <FormControl>
+                                                    <Input {...field} type="text" placeholder="Team name" />
+                                                </FormControl>
+                                                <FormMessage {...field} />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <Button className="w-full" type="submit">
+                                        Create Team
+                                    </Button>
+                                </form>
+                            </Form>
+                        </CardContent>
+                    </Card>
+                </section>
+            </main>
         )
     }
 
