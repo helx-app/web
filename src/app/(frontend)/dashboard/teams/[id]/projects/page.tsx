@@ -14,7 +14,7 @@ export default function DashboardPage() {
     const params = useParams() as { id: string }
     const session = useContext(SessionContext)
     const projects = useQuery({
-        queryKey: ["projects"],
+        queryKey: ["projects", params.id],
         queryFn: () => getTeamProjects(session?.access_token!, params.id),
         enabled: !!session,
     })

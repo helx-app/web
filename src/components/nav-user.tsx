@@ -32,6 +32,7 @@ import {
 import { Button } from "./ui/button"
 import { useContext } from "react"
 import { SupabaseContext } from "@/context/SupabaseContext"
+import Link from "next/link"
 
 export function NavUser({
   user,
@@ -96,10 +97,12 @@ export function NavUser({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem disabled>
-                <BadgeCheck />
-                Account
-              </DropdownMenuItem>
+              <Link href={`/dashboard/account`} passHref>
+                <DropdownMenuItem className="cursor-pointer">
+                  <BadgeCheck />
+                  Account
+                </DropdownMenuItem>
+              </Link>
               <DropdownMenuItem disabled>
                 <CreditCard />
                 Billing

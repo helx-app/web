@@ -24,13 +24,11 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { useContext, useEffect } from "react"
+import { useContext } from "react"
 import { SessionContext } from "@/context/SessionContext"
 import { ProjectsContext } from "@/context/ProjectsContext"
 import { ServicesContext } from "@/context/ServicesContext"
 import { Media } from "@/payload-types"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { getAllTeams } from "@/lib/api/teams"
 import { useTeamQuery } from "@/lib/query/teamsQuery"
 import { useParams } from "next/navigation"
 
@@ -38,7 +36,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const session = useContext(SessionContext)
   const projects = useContext(ProjectsContext)
   const services = useContext(ServicesContext)
-  const queryClient = useQueryClient()
   const teams = useTeamQuery(!!session, session?.access_token!)
   const params = useParams() as { id: string }
 

@@ -79,14 +79,16 @@ export function TeamSwitcher({
               </Link>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2 p-2" disabled>
-              <div className="flex size-6 items-center justify-center rounded-md border bg-background">
-                <Plus className="size-4" />
-              </div>
-              <span className="font-medium text-muted-foreground">
-                Add team
-              </span>
-            </DropdownMenuItem>
+            <Link href="/dashboard/teams/new" passHref>
+              <DropdownMenuItem className="gap-2 p-2 cursor-pointer">
+                <div className="flex size-6 items-center justify-center rounded-md border bg-background">
+                  <Plus className="size-4" />
+                </div>
+                <span className="font-medium text-muted-foreground">
+                  Add team
+                </span>
+              </DropdownMenuItem>
+            </Link>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
