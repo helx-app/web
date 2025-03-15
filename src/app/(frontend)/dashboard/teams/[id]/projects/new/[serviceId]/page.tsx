@@ -37,7 +37,7 @@ const formSchema = z.object({
 
 export default function NewProjectPage() {
     const { toast } = useToast()
-    const params = useParams() as { serviceId: string, teamId: string }
+    const params = useParams() as { serviceId: string, id: string }
     const [serviceData, setServiceData] = useState<Service | null>(null)
     const router = useRouter()
     const session = useContext(SessionContext)
@@ -59,7 +59,7 @@ export default function NewProjectPage() {
             const service = await getServiceBySlug(params.serviceId)
 
             if (!service) {
-                return router.push(`/dashboard/teams/${params.teamId}/projects`)
+                return router.push(`/dashboard/teams/${params.id}/projects`)
             }
 
             setServiceData(service)
@@ -74,7 +74,7 @@ export default function NewProjectPage() {
             server_id: parseInt(values.location),
             service_id: serviceData!.id,
             type: serviceData!.slug,
-            team_id: params.teamId
+            team_id: params.id
         }).then(() => {
             router.push("/dashboard")
             toast({
