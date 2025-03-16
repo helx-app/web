@@ -26,8 +26,10 @@ export default function NewProjectPage() {
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {services.filter(service => service.available).map((service, index) => (
                     <Link href={`/dashboard/teams/${params.id}/projects/new/${service.slug}`} key={index}>
-                        <Card className="p-4 flex gap-x-3 items-center cursor-pointer group">
-                            <Image src={(service.icon as Media).url!} width={300} height={300} alt="" className="size-16 filter grayscale group-hover:grayscale-0 transition-all opacity-20 group-hover:opacity-100" />
+                        <Card className="p-4 flex gap-x-3 items-start cursor-pointer group h-full">
+                            <div className="size-16 aspect-square flex items-center justify-center">
+                                <Image src={(service.icon as Media).url!} width={300} height={300} alt="" className="w-16 h-auto filter grayscale group-hover:grayscale-0 transition-all opacity-20 group-hover:opacity-100" />
+                            </div>
                             <div>
                                 <h2 className="font-semibold text-xl">
                                     {service.name}

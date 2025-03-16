@@ -11,6 +11,8 @@ export default async function getServices(): Promise<Service[]> {
 
     const services = await payload.find({
         collection: 'service',
+        limit: 1000,
+        sort: ['name', 'asc']
     })
 
     return services.docs

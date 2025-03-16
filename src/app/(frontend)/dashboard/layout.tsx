@@ -145,6 +145,8 @@ export default function Layout({
                     getPlans()
                 ])
 
+                console.log(servicesData)
+
                 if (projectStatus !== 200) throw new Error("Failed to fetch projects")
 
                 setProjects(projectData)
