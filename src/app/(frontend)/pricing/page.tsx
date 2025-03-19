@@ -7,8 +7,7 @@ import Link from "next/link";
 
 export default function Page() {
     const features = [
-        { name: "Projects", free: "3", production: "10", enterprise: "Unlimited" },
-        { name: "Storage", free: "10GB", production: "50GB", enterprise: "According to Server" },
+        { name: "Projects", free: "1", production: "10", enterprise: "Unlimited" },
         { name: "Team Members", free: "1", production: "10", enterprise: "Unlimited" },
         { name: "Support", free: "24/7", production: "24/7 Priority", enterprise: "24/7 VIP" },
         { name: "Custom Domains", free: false, production: true, enterprise: true },
