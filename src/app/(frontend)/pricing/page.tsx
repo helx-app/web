@@ -46,7 +46,7 @@ export default function Page() {
 
     return (
         <main className="relative">
-            <div className="absolute inset-0 overflow-hidden">
+            <div className="absolute inset-0 overflow-hidden h-screen">
                 <Aurora colorStops={["#cb1a41", "", "#cb1a41"]} amplitude={.5} speed={1.5} />
             </div>
 

@@ -10,6 +10,8 @@ import { getServiceTags } from "@/lib/payload/getServiceTags";
 import { Media } from "@/payload-types";
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useState } from "react";
 
 export default function Page() {
     const tags = useQuery({
@@ -20,6 +22,21 @@ export default function Page() {
         queryKey: ["services"],
         queryFn: () => getServices()
     })
+    const [search, setSearch] = useState("")
+
+    const router = useRouter()
+    const pathname = usePathname()
+    const searchParams = useSearchParams()
+
+    const createQueryString = useCallback(
+        (name: string, value: string) => {
+            const params = new URLSearchParams(searchParams.toString())
+            params.set(name, value)
+
+            return params.toString()
+        },
+        [searchParams]
+    )
 
     return (
         <main className="relative">
@@ -33,24 +50,31 @@ export default function Page() {
 
             <section className="relative py-16 px-7 lg:px-6 container pt-32 min-h-screen gap-5">
                 <div className="flex gap-x-3">
-                    <Input placeholder="Search..." className="" />
-                    <Select>
-                        <SelectTrigger className="w-[280px]">
+                    <Input placeholder="Search..." className="" onChange={(e) => setSearch(e.target.value)} />
+                    <Select onValueChange={(value) => router.push(pathname + "?" + createQueryString("tag", value))}>
+                        <SelectTrigger className="w-[280px] capitalize">
                             <SelectValue placeholder="Filter category" />
                         </SelectTrigger>
                         <SelectContent>
-                            {tags.data?.map(t => (
-                                <SelectItem key={t.id} value={t.name} className="capitalize">{t.name}</SelectItem>
-                            ))}
+                            {tags.data
+                                ?.slice()
+                                .sort((a, b) => a.name.localeCompare(b.name))
+                                .map(t => (
+                                    <SelectItem key={t.id} value={t.slug} className="capitalize">{t.name}</SelectItem>
+                                ))}
                         </SelectContent>
                     </Select>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5 mt-10">
-                    {services.data?.map(s => (
-                        <div>
-                            <Image src={(s.icon as Media).url!} width={200} height={200} alt={s.name} />
-                            <div className="font-bold mt-5">{s.name}</div>
-                        </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-5 mt-10">
+                    {services.data?.filter(s => s.name.toLowerCase().includes(search.toLowerCase())).map(s => (
+                        <Card key={s.id} className="pt-6">
+                            <CardContent className="flex flex-col items-center">
+                                <div className="size-16 aspect-square flex items-center justify-center">
+                                    <Image src={(s.icon as Media).url!} width={200} height={200} alt={s.name} />
+                                </div>
+                                <h2 className="font-bold mt-5 text-center">{s.name}</h2>
+                            </CardContent>
+                        </Card>
                     ))}
                 </div>
             </section>
