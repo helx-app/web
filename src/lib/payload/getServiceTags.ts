@@ -12,6 +12,7 @@ export async function getServiceTags(): Promise<ServiceTag[]> {
     const tags = await payload.find({
         collection: 'service-tags',
         limit: 1000,
+        sort: ["name", "asc"]
     })
 
     return tags.docs
