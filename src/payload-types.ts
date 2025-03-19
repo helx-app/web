@@ -217,6 +217,7 @@ export interface Service {
 export interface ServiceTag {
   id: number;
   name: string;
+  slug: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -387,6 +388,7 @@ export interface ServiceSelect<T extends boolean = true> {
  */
 export interface ServiceTagsSelect<T extends boolean = true> {
   name?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
 }

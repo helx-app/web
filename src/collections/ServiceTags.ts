@@ -13,6 +13,12 @@ export const ServiceTags: CollectionConfig = {
             name: 'name',
             type: "text",
             required: true,
+        },
+        {
+            name: 'slug',
+            type: "text",
+            required: true,
+            defaultValue: "slug"
         }
     ],
 }
