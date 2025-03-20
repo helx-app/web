@@ -42,7 +42,6 @@ export default function Home() {
     const fetch = async () => {
       const ser = await getServices()
       setServices(ser)
-      console.log(ser)
     }
 
     fetch()
@@ -97,7 +96,9 @@ export default function Home() {
               </Button>
             </div>
           </div>
-          <Image src="/preview.png" alt="Preview" width={1000} height={500} className="w-full aspect-video mx-auto mt-20 rounded-3xl" />
+          <div className="w-full mx-auto mt-20">
+            <iframe className="w-full aspect-video rounded-3xl" src="https://www.youtube.com/embed/hojoxGfZt2E?si=wAX_JVeiaprh80fT" title="YouTube video player" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+          </div>
         </div>
       </section>
 
