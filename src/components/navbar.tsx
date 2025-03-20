@@ -51,7 +51,7 @@ export function Navbar() {
                 href: "/self-hosted",
                 links: tags.data?.sort(() => 0.5 - Math.random()).slice(0, 9).map(t => ({
                     title: t.name,
-                    href: `/self-hosted/${t.slug}`,
+                    href: `/self-hosted?tag=${t.slug}`,
                     description: ""
                 })) || [{
                     title: "Loading...",

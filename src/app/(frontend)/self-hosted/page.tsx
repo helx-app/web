@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import getServices from "@/lib/payload/getServices";
 import { getServiceTags } from "@/lib/payload/getServiceTags";
-import { Media } from "@/payload-types";
+import { Media, ServiceTag } from "@/payload-types";
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -27,6 +27,8 @@ export default function Page() {
     const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
+
+    console.log(searchParams.get("tag"))
 
     const createQueryString = useCallback(
         (name: string, value: string) => {
@@ -51,11 +53,18 @@ export default function Page() {
             <section className="relative py-16 px-7 lg:px-6 container pt-32 min-h-screen gap-5">
                 <div className="flex gap-x-3">
                     <Input placeholder="Search..." className="" onChange={(e) => setSearch(e.target.value)} />
-                    <Select onValueChange={(value) => router.push(pathname + "?" + createQueryString("tag", value))}>
+                    <Select onValueChange={(value) => {
+                        if (value === "all") {
+                            router.push(pathname + "?")
+                        } else {
+                            router.push(pathname + "?" + createQueryString("tag", value))
+                        }
+                    }}>
                         <SelectTrigger className="w-[280px] capitalize">
                             <SelectValue placeholder="Filter category" />
                         </SelectTrigger>
                         <SelectContent>
+                            <SelectItem value="all" className="capitalize">All</SelectItem>
                             {tags.data
                                 ?.slice()
                                 .sort((a, b) => a.name.localeCompare(b.name))
@@ -66,7 +75,11 @@ export default function Page() {
                     </Select>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-5 mt-10">
-                    {services.data?.filter(s => s.name.toLowerCase().includes(search.toLowerCase())).map(s => (
+                    {services.data?.filter(s => {
+                        const tagFilter = searchParams.get("tag");
+                        return s.name.toLowerCase().includes(search.toLowerCase()) &&
+                            (!tagFilter || (s.tags as ServiceTag[]).some(t => t.slug === tagFilter));
+                    }).map(s => (
                         <Card key={s.id} className="pt-6">
                             <CardContent className="flex flex-col items-center">
                                 <div className="size-16 aspect-square flex items-center justify-center">
