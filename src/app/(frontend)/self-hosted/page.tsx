@@ -2,6 +2,7 @@
 
 import Aurora from "@/components/background/Aurora";
 import { Navbar } from "@/components/navbar";
+import Footer from "@/components/sections/Footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -114,6 +115,8 @@ export default function Page() {
                     ))}
                 </div>
             </section>
+
+            <Footer />
         </main>
     );
 }

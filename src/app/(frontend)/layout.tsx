@@ -51,6 +51,13 @@ export default function RootLayout({
         >
           <ClientProvider>
             <main className="font-ibmPlexSerif">
+              <header className="w-full bg-primary relative">
+                <div className="container py-4">
+                  <p className="text-center text-xs md:text-sm">
+                    Beta Launch! Some features are still in progress, but you can start using Helx now. Feedback welcome!
+                  </p>
+                </div>
+              </header>
               {children}
             </main>
           </ClientProvider>

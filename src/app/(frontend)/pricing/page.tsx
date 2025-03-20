@@ -129,9 +129,7 @@ export default function Page() {
                 </div>
             </section>
 
-            <footer className="relative">
-                <Footer />
-            </footer>
+            <Footer />
         </main>
     )
 }

@@ -69,14 +69,6 @@ export default function Home() {
 
   return (
     <main className="font-ibmPlexSerif">
-      <header className="w-full bg-primary relative">
-        <div className="container py-4">
-          <p className="text-center text-xs md:text-sm">
-            Helx is under development. This is a preview of the upcoming Helx platform.
-          </p>
-        </div>
-      </header>
-
       <section className="relative min-h-screen">
         <header className="absolute top-5 w-full z-10">
           <Navbar />
