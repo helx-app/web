@@ -2,7 +2,7 @@
 
 import { useContext, useEffect, useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, GitBranch, Globe, Clock, MoreVertical, ExternalLink, LinkIcon, ArrowUpRight } from "lucide-react"
+import { Clock, MoreVertical, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -15,15 +15,8 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Card, CardContent, CardTitle } from "@/components/ui/card"
-import { Tables } from "@/types/database.types"
 import { SupabaseContext } from "@/context/SupabaseContext"
 import { useParams, useRouter } from "next/navigation"
-import { Select, SelectContent, SelectTrigger } from "@/components/ui/select"
-import { SelectValue } from "@radix-ui/react-select"
-import { getServiceById, ResponseBody as ServiceGetResponseBody } from "@/lib/deployhub/services/get"
-import { startServiceById } from "@/lib/deployhub/services/controls/start"
-import { stopServiceById } from "@/lib/deployhub/services/controls/stop"
-import { restartServiceById } from "@/lib/deployhub/services/controls/restart"
 import Loading from "@/components/loading"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -95,33 +88,33 @@ export default function ProjectPage() {
     }, [supabase, session])
 
     function start() {
-        startServiceById(project!.service_deploy_id!)
-            .then(() => {
-                toast({
-                    title: "Service started",
-                    description: "Service has been started, please wait a few seconds for the service to be up and running.",
-                })
-            })
+        // startServiceById(project!.service_deploy_id!)
+        //     .then(() => {
+        //         toast({
+        //             title: "Service started",
+        //             description: "Service has been started, please wait a few seconds for the service to be up and running.",
+        //         })
+        //     })
     }
 
     function stop() {
-        stopServiceById(project!.service_deploy_id!)
-            .then(() => {
-                toast({
-                    title: "Service stopped",
-                    description: "Service has been stopped, please wait a few seconds for the service to be down.",
-                })
-            })
+        // stopServiceById(project!.service_deploy_id!)
+        //     .then(() => {
+        //         toast({
+        //             title: "Service stopped",
+        //             description: "Service has been stopped, please wait a few seconds for the service to be down.",
+        //         })
+        //     })
     }
 
     function restart() {
-        restartServiceById(project!.service_deploy_id!)
-            .then(() => {
-                toast({
-                    title: "Service restarted",
-                    description: "Service has been restarted, please wait a few seconds for the service to be up and running.",
-                })
-            })
+        // restartServiceById(project!.service_deploy_id!)
+        //     .then(() => {
+        //         toast({
+        //             title: "Service restarted",
+        //             description: "Service has been restarted, please wait a few seconds for the service to be up and running.",
+        //         })
+        //     })
     }
 
     function updateProjectAction() {
