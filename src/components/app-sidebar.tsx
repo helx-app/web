@@ -147,7 +147,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           {
             icon: (services.find((s) => s.id === p.service_id)?.icon as Media).url || "",
             name: p.name,
-            url: `/dashboard/project/${p.id}`,
+            url: `/dashboard/teams/${p.team_id}/projects/${p.id}`,
           }
         ))} />
       </SidebarContent>

@@ -22,6 +22,7 @@ export interface GetAllProjectsData {
     id: string;
     service_deploy_id: string;
     server: Server;
+    team_id: string;
 }
 
 export interface Plan {
