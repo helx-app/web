@@ -1,15 +1,5 @@
 import "dotenv/config";
 
-export const githubClientId = process.env.GITHUB_CLIENT_ID;
-if (!githubClientId) {
-    throw new Error("GITHUB_CLIENT_ID is not set");
-}
-
-export const githubClientSecret = process.env.GITHUB_CLIENT_SECRET;
-if (!githubClientSecret) {
-    throw new Error("GITHUB_CLIENT_SECRET is not set");
-}
-
 export const s3Bucket = process.env.S3_BUCKET;
 if (!s3Bucket) {
     throw new Error("S3_BUCKET is not set");
