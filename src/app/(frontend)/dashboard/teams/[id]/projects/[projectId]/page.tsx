@@ -220,17 +220,19 @@ export default function ProjectPage() {
                                         </Badge>
                                     </CardTitle>
                                     <CardContent>
-                                        <dl className="mb-5 space-y-2">
-                                            <div className="flex justify-between">
-                                                <dt className="text-sm">Link</dt>
-                                                <dd className="text-sm font-medium">
-                                                    <Link href={cleanUrl(app.fqdn)} target="blank" className="flex items-center">
-                                                        <ExternalLink className="h-4 w-4 mr-1" />
-                                                        Open
-                                                    </Link>
-                                                </dd>
-                                            </div>
-                                        </dl>
+                                        {app.fqdn && (
+                                            <dl className="mb-5 space-y-2">
+                                                <div className="flex justify-between">
+                                                    <dt className="text-sm">Link</dt>
+                                                    <dd className="text-sm font-medium">
+                                                        <Link href={cleanUrl(app.fqdn)} target="blank" className="flex items-center">
+                                                            <ExternalLink className="h-4 w-4 mr-1" />
+                                                            Open
+                                                        </Link>
+                                                    </dd>
+                                                </div>
+                                            </dl>
+                                        )}
                                         <div className="flex items-center justify-end text-sm text-muted-foreground">
                                             <Clock className="h-4 w-4 mr-1" />
                                             <span>
