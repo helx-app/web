@@ -95,6 +95,12 @@ export default function Layout({
     }
 
     useEffect(() => {
+        if (teamMutation.isSuccess) {
+            router.push("/dashboard/teams")
+        }
+    }, [teamMutation.isSuccess])
+
+    useEffect(() => {
         if (!supabase) return;
 
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -144,8 +150,6 @@ export default function Layout({
                     getServices(),
                     getPlans()
                 ])
-
-                console.log(servicesData)
 
                 if (projectStatus !== 200) throw new Error("Failed to fetch projects")
 

@@ -29,8 +29,6 @@ export default function Page() {
     const router = useRouter()
 
     function onSubmit(value: z.infer<typeof formSchema>) {
-        console.log(value)
-
         if (value.password !== value.confirmPassword) {
             return form.setError("confirmPassword", {
                 message: "Passwords do not match."

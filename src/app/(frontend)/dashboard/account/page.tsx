@@ -10,8 +10,6 @@ export default function Page() {
     const session = useContext(SessionContext)
     const supabase = useContext(SupabaseContext)
 
-    console.log(session?.user)
-
     return (
         <main>
             <h1 className="text-3xl font-bold mb-8">
