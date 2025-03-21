@@ -3,7 +3,7 @@
 import { SupabaseContext } from "@/context/SupabaseContext";
 import { AuthUser, PostgrestError, Session } from "@supabase/supabase-js";
 import { usePathname, useRouter } from "next/navigation";
-import { Fragment, useContext, useEffect, useState } from "react";
+import { Fragment, useContext, useEffect, useState, useTransition } from "react";
 import { Toaster } from "@/components/ui/toaster"
 import { AppSidebar } from "@/components/app-sidebar"
 import {
@@ -88,17 +88,25 @@ export default function Layout({
         }
     })
 
+    const [hasTeam, setHasTeam] = useState(false)
+    const [mutateTeamIsPending, startMutateTeamTransition] = useTransition()
+
     function onSubmit(values: z.infer<typeof formSchema>) {
-        teamMutation.mutate({
-            teamName: values.teamName
+        startMutateTeamTransition(async () => {
+            await teamMutation.mutateAsync({
+                teamName: values.teamName
+            })
+
+            return setHasTeam(true)
         })
+
     }
 
     useEffect(() => {
-        if (teamMutation.isSuccess) {
-            router.push("/dashboard/teams")
-        }
-    }, [teamMutation.isSuccess])
+        if (!teams.data) return;
+
+        setHasTeam(teams.data.data.length > 0)
+    }, [teams.data])
 
     useEffect(() => {
         if (!supabase) return;
@@ -169,7 +177,7 @@ export default function Layout({
         fetchData()
     }, [supabase, session])
 
-    if (!supabase || !loaded || teamMutation.isPending) {
+    if (!supabase || !loaded) {
         return (
             <Loading />
         );
@@ -193,7 +201,7 @@ export default function Layout({
         )
     }
 
-    if (teams.data?.data.length === 0) {
+    if (!hasTeam) {
         return (
             <main className="relative overflow-clip">
                 <LiquidChrome className="w-full h-screen absolute top-0 z-0" interactive={false}
@@ -221,7 +229,7 @@ export default function Layout({
                                             </FormItem>
                                         )}
                                     />
-                                    <Button className="w-full" type="submit">
+                                    <Button disabled={mutateTeamIsPending} className="w-full" type="submit">
                                         Create Team
                                     </Button>
                                 </form>
