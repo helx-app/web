@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label"
 import Image from "next/image";
 import Link from "next/link";
 import { createClient } from '@supabase/supabase-js'
-import { useContext } from "react";
+import { useContext, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
@@ -29,6 +29,7 @@ const formSchema = z.object({
 export default function Page() {
     const router = useRouter();
     const supabase = useContext(SupabaseContext);
+    const [isPending, startTransition] = useTransition();
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -39,10 +40,20 @@ export default function Page() {
     })
 
     function onSubmit(values: z.infer<typeof formSchema>) {
-        supabase?.auth.signInWithPassword({
-            email: values.email,
-            password: values.password,
-        }).then((user) => {
+        startTransition(async () => {
+            const user = await supabase?.auth.signInWithPassword({
+                email: values.email,
+                password: values.password,
+            })
+
+            if (!user) {
+                form.setError("email", {
+                    message: "An error occurred."
+                })
+
+                return
+            }
+
             if (user.error) {
                 form.setError("email", {
                     message: user.error.message
@@ -117,7 +128,7 @@ export default function Page() {
                                 Sign in with Google
                             </Button>
 
-                            <Button className="w-full" type="submit">
+                            <Button disabled={isPending} className="w-full" type="submit">
                                 Sign in
                             </Button>
                         </div>
