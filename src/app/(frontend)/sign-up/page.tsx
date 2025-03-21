@@ -7,12 +7,13 @@ import { Label } from "@/components/ui/label"
 import { SupabaseContext } from "@/context/SupabaseContext";
 import Image from "next/image";
 import Link from "next/link";
-import { useContext } from "react";
+import { useContext, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { Form, FormField, FormLabel, FormItem, FormMessage, FormControl } from "@/components/ui/form";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
     email: z.string()
@@ -32,8 +33,9 @@ const formSchema = z.object({
 })
 
 export default function Page() {
-    const router = useRouter();
+    const { toast } = useToast();
     const supabase = useContext(SupabaseContext);
+    const [isPending, startTransition] = useTransition();
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -44,10 +46,20 @@ export default function Page() {
     })
 
     function onSubmit(values: z.infer<typeof formSchema>) {
-        supabase?.auth.signUp({
-            email: values.email,
-            password: values.password,
-        }).then((user) => {
+        startTransition(async () => {
+            const user = await supabase?.auth.signUp({
+                email: values.email,
+                password: values.password,
+            })
+
+            if (!user) {
+                form.setError("email", {
+                    message: "An error occurred."
+                })
+
+                return
+            }
+
             if (user.error) {
                 form.setError("email", {
                     message: user.error.message
@@ -55,7 +67,11 @@ export default function Page() {
             }
 
             if (!user.error) {
-                router.push("sign-in")
+                form.reset()
+                toast({
+                    title: "Account created",
+                    description: "Check your email for a confirmation link.",
+                })
             }
         })
     }
@@ -118,7 +134,7 @@ export default function Page() {
                                 Sign up with Google
                             </Button>
 
-                            <Button className="w-full" type="submit">
+                            <Button disabled={isPending} className="w-full" type="submit">
                                 Sign up
                             </Button>
                         </div>

@@ -10,6 +10,7 @@ import posthog from 'posthog-js'
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import SuspendedPostHogPageView from "@/app/(frontend)/PostHogPageView";
 import { useRouter } from "next/navigation";
+import { Toaster } from "@/components/ui/toaster";
 
 export default function ClientProvider({
     children
@@ -70,6 +71,7 @@ export default function ClientProvider({
                 <SupabaseContext.Provider value={supabase}>
                     <SuspendedPostHogPageView />
                     {children}
+                    <Toaster />
                 </SupabaseContext.Provider>
             </QueryClientProvider>
         </>
