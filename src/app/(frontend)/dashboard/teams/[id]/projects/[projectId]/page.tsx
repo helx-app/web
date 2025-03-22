@@ -30,6 +30,7 @@ import { z } from "zod"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
 const cleanUrl = (url: string) => url.replace(/:\d+$/, "");
 
@@ -133,20 +134,25 @@ export default function ProjectPage() {
         })
     }
 
+    const [deleteProjectPending, startDeleteProjectTransition] = useTransition()
+
     function deleteProjectAction() {
-        deleteProject(session!.access_token, params.projectId)
-            .then(({ success }) => {
+        startDeleteProjectTransition(async () => {
+            try {
+                const success = await deleteProject(session!.access_token, params.projectId)
+
                 if (!success) {
                     throw new Error("Failed to delete project")
                 }
 
                 router.push("/dashboard")
-            }).catch((error) => {
+            } catch {
                 toast({
                     title: "Failed to delete project",
                     description: "Failed to delete project data, please try again later.",
                 })
-            })
+            }
+        })
     }
 
     if (
@@ -158,7 +164,7 @@ export default function ProjectPage() {
     }
 
     return (
-        <div className="min-h-screen">
+        <main className="min-h-screen">
             <header className="">
                 <div className="">
                     <div className="flex items-center justify-between">
@@ -323,15 +329,39 @@ export default function ProjectPage() {
                                 Danger zone
                             </CardTitle>
                             <CardContent className="space-y-4">
-                                <Button variant="default" className="w-full" onClick={deleteProjectAction}>
-                                    Delete project
-                                </Button>
+                                <Dialog>
+                                    <DialogTrigger>
+                                        <Button variant="default" className="w-full">
+                                            Delete project
+                                        </Button>
+                                    </DialogTrigger>
+                                    <DialogContent>
+                                        <DialogHeader>
+                                            <DialogTitle>
+                                                Are you sure?
+                                            </DialogTitle>
+                                            <DialogDescription>
+                                                This action cannot be undone. This will permanently delete the project and all of its data.
+                                            </DialogDescription>
+                                        </DialogHeader>
+                                        <DialogFooter>
+                                            <DialogClose>
+                                                <Button variant="default" className="w-full">
+                                                    Cancel
+                                                </Button>
+                                            </DialogClose>
+                                            <Button variant="destructive" className="w-full" onClick={deleteProjectAction} disabled={deleteProjectPending}>
+                                                Yes, delete project
+                                            </Button>
+                                        </DialogFooter>
+                                    </DialogContent>
+                                </Dialog>
                             </CardContent>
                         </Card>
                     </TabsContent>
                 </Tabs>
             </main>
-        </div>
+        </main>
     )
 }
 
