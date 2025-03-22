@@ -10,7 +10,7 @@ import { SessionContext } from "@/context/SessionContext"
 import { postTeam } from "@/lib/api/teams"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
-import { useContext } from "react"
+import { useContext, useTransition } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
@@ -37,17 +37,22 @@ export default function Page() {
     const session = useContext(SessionContext)
     const router = useRouter()
 
+    const [isPending, startTransition] = useTransition()
+
     function onSubmit(values: z.infer<typeof formSchema>) {
         if (!session?.access_token) {
             return
         }
 
-        postTeam(session?.access_token, {
-            plan_id: parseInt(values.planId),
-            team_name: values.name,
-        }).then(() => {
+        startTransition(async () => {
+            await postTeam(session?.access_token, {
+                plan_id: parseInt(values.planId),
+                team_name: values.name,
+            })
+
             router.push(`/dashboard/teams`)
         })
+
     }
 
     return (
@@ -101,7 +106,7 @@ export default function Page() {
                                 )}
                             />
 
-                            <Button type="submit" className="mt-5">
+                            <Button type="submit" className="mt-5" disabled={isPending}>
                                 Create Team
                             </Button>
                         </form>

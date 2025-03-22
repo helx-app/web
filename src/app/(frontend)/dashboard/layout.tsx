@@ -41,7 +41,7 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { postTeam } from "@/lib/api/teams";
 import getPlans from "@/lib/payload/getPlans";
 
@@ -60,16 +60,9 @@ export default function Layout({
     const router = useRouter();
     const supabase = useContext(SupabaseContext);
     const pathname = usePathname();
-    const { toast } = useToast()
 
     const [session, setSession] = useState<Session | null>(null);
-    const [plans, setPlans] = useState<Plan[] | []>([])
-    const [services, setServices] = useState<Service[] | []>([])
-    const [projects, setProjects] = useState<GetAllProjectsData[] | []>([])
-
     const teams = useTeamQuery(!!session, session?.access_token!)
-
-    const [loaded, setLoaded] = useState(false)
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -78,12 +71,30 @@ export default function Layout({
         },
     })
 
+    const { data: projectData, isPending: projectDataPending } = useQuery({
+        queryKey: ["projects"],
+        queryFn: () => getAllProjects(session?.access_token!),
+        enabled: !!session && !!supabase
+    })
+
+    const { data: servicesData, isPending: servicesDataPending } = useQuery({
+        queryKey: ["services"],
+        queryFn: getServices,
+        enabled: !!session && !!supabase
+    })
+
+    const { data: plansData, isPending: plansDataPending } = useQuery({
+        queryKey: ["plans"],
+        queryFn: getPlans,
+        enabled: !!session && !!supabase
+    })
+
     const teamMutation = useMutation({
         mutationKey: ["teams"],
         mutationFn(data: z.infer<typeof formSchema>) {
             return postTeam(session?.access_token!, {
                 team_name: data.teamName,
-                plan_id: plans.find(plan => plan.name.toLowerCase() === "free")!.id
+                plan_id: plansData!.find(plan => plan.name.toLowerCase() === "free")!.id
             })
         }
     })
@@ -99,7 +110,6 @@ export default function Layout({
 
             return setHasTeam(true)
         })
-
     }
 
     useEffect(() => {
@@ -142,42 +152,7 @@ export default function Layout({
         }
     }, [supabase])
 
-    useEffect(() => {
-        if (!session || !supabase) return
-
-        const fetchData = async () => {
-            const jwt = session?.access_token
-
-            try {
-                const [
-                    { data: projectData, statusCode: projectStatus },
-                    servicesData,
-                    plansData
-                ] = await Promise.all([
-                    getAllProjects(jwt!),
-                    getServices(),
-                    getPlans()
-                ])
-
-                if (projectStatus !== 200) throw new Error("Failed to fetch projects")
-
-                setProjects(projectData)
-                setServices(servicesData)
-                setPlans(plansData)
-            } catch (error: PostgrestError | any) {
-                toast({
-                    title: "Error",
-                    description: error.message,
-                })
-            } finally {
-                setLoaded(true)
-            }
-        }
-
-        fetchData()
-    }, [supabase, session])
-
-    if (!supabase || !loaded) {
+    if (!supabase || projectDataPending || servicesDataPending || plansDataPending) {
         return (
             <Loading />
         );
@@ -189,9 +164,9 @@ export default function Layout({
         children: React.ReactNode;
     }) => {
         return (
-            <ProjectsContext.Provider value={projects}>
-                <ServicesContext.Provider value={services}>
-                    <PlansContext.Provider value={plans}>
+            <ProjectsContext.Provider value={projectData?.data!}>
+                <ServicesContext.Provider value={servicesData!}>
+                    <PlansContext.Provider value={plansData!}>
                         <SessionContext.Provider value={session}>
                             {children}
                         </SessionContext.Provider>

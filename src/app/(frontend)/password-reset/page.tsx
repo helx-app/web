@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { SupabaseContext } from "@/context/SupabaseContext"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
-import { useContext } from "react"
+import { useContext, useTransition } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
@@ -27,6 +27,7 @@ export default function Page() {
         }
     })
     const router = useRouter()
+    const [isPending, startTransition] = useTransition()
 
     function onSubmit(value: z.infer<typeof formSchema>) {
         if (value.password !== value.confirmPassword) {
@@ -35,9 +36,19 @@ export default function Page() {
             })
         }
 
-        supabase?.auth.updateUser({
-            password: value.password
-        }).then(user => {
+        startTransition(async () => {
+            const user = await supabase?.auth.updateUser({
+                password: value.password
+            })
+
+            if (!user) {
+                form.setError("password", {
+                    message: "An error occurred."
+                })
+
+                return
+            }
+
             if (user.data) {
                 router.push("/sign-in")
             }
@@ -92,7 +103,7 @@ export default function Page() {
                                         )}
                                     />
 
-                                    <Button type="submit" className="mt-6 w-full">
+                                    <Button disabled={isPending} type="submit" className="mt-6 w-full">
                                         Reset password
                                     </Button>
                                 </form>

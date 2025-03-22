@@ -1,30 +1,33 @@
 "use client"
 
+import Loading from "@/components/loading"
 import { Card } from "@/components/ui/card"
 import getServices from "@/lib/payload/getServices"
 import { Media, Service } from "@/payload-types"
+import { useQuery } from "@tanstack/react-query"
 import Image from "next/image"
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import { useEffect, useState } from "react"
 
 export default function NewProjectPage() {
-    const [services, setServices] = useState<Service[]>([])
     const params = useParams() as { id: string }
+    const { data, isPending } = useQuery({
+        queryKey: ["services"],
+        queryFn: getServices
+    })
 
-    useEffect(() => {
-        (async () => {
-            const services = await getServices()
-            setServices(services)
-        })()
-    }, [])
+    if (isPending) {
+        return (
+            <Loading />
+        )
+    }
 
     return (
         <div className="min-h-screen">
             <h1 className="text-3xl font-bold mb-8">Create a New Project</h1>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {services.filter(service => service.available).map((service, index) => (
+                {data?.filter(service => service.available).map((service, index) => (
                     <Link href={`/dashboard/teams/${params.id}/projects/new/${service.slug}`} key={index}>
                         <Card className="p-4 flex gap-x-3 items-start cursor-pointer group h-full">
                             <div className="size-16 aspect-square flex items-center justify-center">

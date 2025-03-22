@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label"
 import Image from "next/image";
 import Link from "next/link";
 import { createClient } from '@supabase/supabase-js'
-import { useContext } from "react";
+import { useContext, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
@@ -24,7 +24,7 @@ const formSchema = z.object({
 })
 
 export default function Page() {
-    const router = useRouter();
+    const [isPending, startTransition] = useTransition();
     const supabase = useContext(SupabaseContext);
     const { toast } = useToast();
 
@@ -36,9 +36,19 @@ export default function Page() {
     })
 
     function onSubmit(values: z.infer<typeof formSchema>) {
-        supabase?.auth.resetPasswordForEmail(values.email, {
-            redirectTo: `${window.location.origin}/sign-in`
-        }).then((user) => {
+        startTransition(async () => {
+            const user = await supabase?.auth.resetPasswordForEmail(values.email, {
+                redirectTo: `${window.location.origin}/sign-in`
+            })
+
+            if (!user) {
+                form.setError("email", {
+                    message: "An error occurred."
+                })
+
+                return
+            }
+
             if (user.error) {
                 form.setError("email", {
                     message: user.error.message
@@ -91,7 +101,7 @@ export default function Page() {
                         </div>
 
                         <div className="grid gap-5">
-                            <Button className="w-full" type="submit">
+                            <Button disabled={isPending} className="w-full" type="submit">
                                 Reset password
                             </Button>
                         </div>

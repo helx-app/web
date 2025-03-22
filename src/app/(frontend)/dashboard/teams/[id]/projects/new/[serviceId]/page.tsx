@@ -1,6 +1,6 @@
 "use client"
 
-import { useContext, useEffect, useState } from "react"
+import { useContext, useEffect, useState, useTransition } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -25,6 +25,7 @@ import { getServiceBySlug } from "@/lib/payload/getServices"
 import { SessionContext } from "@/context/SessionContext"
 import { createProject } from "@/lib/api/projects"
 import { useQuery } from "@tanstack/react-query"
+import Loading from "@/components/loading"
 
 const formSchema = z.object({
     name: z.string().min(2, {
@@ -38,12 +39,16 @@ const formSchema = z.object({
 export default function NewProjectPage() {
     const { toast } = useToast()
     const params = useParams() as { serviceId: string, id: string }
-    const [serviceData, setServiceData] = useState<Service | null>(null)
     const router = useRouter()
     const session = useContext(SessionContext)
     const servers = useQuery({
         queryKey: ["servers"],
         queryFn: getServers,
+    })
+
+    const service = useQuery({
+        queryKey: ["service", params.serviceId],
+        queryFn: () => getServiceBySlug(params.serviceId),
     })
 
     const form = useForm<z.infer<typeof formSchema>>({
@@ -54,39 +59,39 @@ export default function NewProjectPage() {
         },
     })
 
-    useEffect(() => {
-        (async () => {
-            const service = await getServiceBySlug(params.serviceId)
+    const [createProjectPending, startCreateProjectTransition] = useTransition()
 
-            if (!service) {
-                return router.push(`/dashboard/teams/${params.id}/projects`)
-            }
-
-            setServiceData(service)
-        })()
-    }, [])
-
-    async function onSubmit(values: z.infer<typeof formSchema>) {
+    function onSubmit(values: z.infer<typeof formSchema>) {
         if (!session) return
 
-        await createProject(session.access_token, {
-            name: values.name,
-            server_id: parseInt(values.location),
-            service_id: serviceData!.id,
-            type: serviceData!.slug,
-            team_id: params.id
-        }).then(() => {
-            router.push("/dashboard")
-            toast({
-                title: "Project created",
-                description: "Your project has been created successfully.",
-            })
-        }).catch((error) => {
-            toast({
-                title: "An error occurred",
-                description: error.message,
-            })
+        startCreateProjectTransition(async () => {
+            try {
+                await createProject(session.access_token, {
+                    name: values.name,
+                    server_id: parseInt(values.location),
+                    service_id: service.data!.id,
+                    type: service.data!.slug,
+                    team_id: params.id
+                })
+
+                router.push("/dashboard")
+                toast({
+                    title: "Project created",
+                    description: "Your project has been created successfully.",
+                })
+            } catch {
+                toast({
+                    title: "An error occurred",
+                    description: "An error occurred while creating your project.",
+                })
+            }
         })
+    }
+
+    if (service.isPending) {
+        return (
+            <Loading />
+        )
     }
 
     return (
@@ -136,7 +141,7 @@ export default function NewProjectPage() {
                                 </FormItem>
                             )}
                         />
-                        <Button type="submit" className="w-full">
+                        <Button disabled={createProjectPending} type="submit" className="w-full">
                             Create Project
                         </Button>
                     </form>

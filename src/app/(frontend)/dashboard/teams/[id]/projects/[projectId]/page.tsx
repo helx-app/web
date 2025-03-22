@@ -1,6 +1,6 @@
 "use client"
 
-import { useContext, useEffect, useState } from "react"
+import { useContext, useEffect, useState, useTransition } from "react"
 import Link from "next/link"
 import { Clock, MoreVertical, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -25,67 +25,54 @@ import { SessionContext } from "@/context/SessionContext"
 import { deleteProject, getOneProjects, GetOneProjectsData, updateProject } from "@/lib/api/projects"
 import { EnvsData, getService, getServiceEnvs, ServiceData } from "@/lib/api/services"
 import { timeAgo } from "@/lib/common/time"
+import { useMutation, useQuery } from "@tanstack/react-query"
+import { z } from "zod"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 
 const cleanUrl = (url: string) => url.replace(/:\d+$/, "");
+
+const serviceFormSchema = z.object({
+    name: z.string().min(2, {
+        message: "Project name must be at least 2 characters."
+    }).max(50),
+})
 
 export default function ProjectPage() {
     const router = useRouter()
     const { toast } = useToast()
     const params = useParams() as { projectId: string }
     const [activeTab, setActiveTab] = useState("applications")
-    const [project, setProject] = useState<GetOneProjectsData | null>(null)
     const supabase = useContext(SupabaseContext)
-    const [loaded, setLoaded] = useState(false)
-    const [serviceData, setServiceData] = useState<ServiceData | null>(null)
-    const [serviceEnvs, setServiceEnvs] = useState<EnvsData[] | []>([])
     const session = useContext(SessionContext)
 
-    useEffect(() => {
-        if (!supabase || !session) return
+    const project = useQuery({
+        queryKey: ["project", params.projectId],
+        queryFn: () => getOneProjects(session!.access_token, params.projectId),
+        enabled: !!session && !!supabase,
+    })
 
-        const fetch = async () => {
-            const [
-                { data: projectData, success: projectSuccess },
-            ] = await Promise.all([
-                getOneProjects(session.access_token, params.projectId),
-            ])
+    const serviceData = useQuery({
+        queryKey: ["service", project.data?.data.service_id],
+        queryFn: () => getService(session!.access_token, project.data?.data.service_deploy_id!),
+        enabled: project.isSuccess && !!session && !!supabase,
+    })
 
-            if (!projectSuccess) return router.push("/dashboard")
+    const serviceEnvs = useQuery({
+        queryKey: ["serviceEnvs", project.data?.data.service_deploy_id],
+        queryFn: () => getServiceEnvs(session!.access_token, project.data?.data.service_deploy_id!),
+        enabled: project.isSuccess && !!session && !!supabase,
+    })
 
-            setProject(projectData)
+    const mutateServiceEnv = useMutation({
+        mutationKey: ["serviceEnvs", project.data?.data.service_deploy_id],
+        mutationFn: () => getServiceEnvs(session!.access_token, project.data?.data.service_deploy_id!),
+    })
 
-            const [
-                { data: reqServiceData, statusCode: serviceStatusCode },
-                { data: reqServiceEnvs, statusCode: envStatusCode },
-            ] = await Promise.all([
-                getService(session.access_token, projectData?.service_deploy_id!),
-                getServiceEnvs(session.access_token, projectData?.service_deploy_id!),
-            ])
-
-            if (serviceStatusCode !== 200) {
-                throw new Error("Service not found")
-            }
-
-            if (envStatusCode !== 200) {
-                throw new Error("Environments not found")
-            }
-
-            setServiceData(reqServiceData)
-            setServiceEnvs(reqServiceEnvs)
-        }
-
-        fetch()
-            .catch((error) => {
-                router.push("/dashboard")
-                toast({
-                    title: "Failed to fetch data",
-                    description: "Failed to fetch project data, please try again later.",
-                })
-            })
-            .finally(() => {
-                setLoaded(true)
-            })
-    }, [supabase, session])
+    const serviceForm = useForm<z.infer<typeof serviceFormSchema>>({
+        resolver: zodResolver(serviceFormSchema),
+    })
 
     function start() {
         // startServiceById(project!.service_deploy_id!)
@@ -117,25 +104,33 @@ export default function ProjectPage() {
         //     })
     }
 
-    function updateProjectAction() {
-        updateProject(session!.access_token, params.projectId, {
-            name: project!.name,
-        })
-            .then(({ statusCode }) => {
+    const [updateProjectPending, startUpdateProjectTransition] = useTransition()
+
+    function updateProjectAction(values: z.infer<typeof serviceFormSchema>) {
+        startUpdateProjectTransition(async () => {
+            try {
+                const { statusCode } = await updateProject(session!.access_token, params.projectId, {
+                    name: values.name,
+                })
+
                 if (statusCode === 200) {
-                    return toast({
+                    toast({
                         title: "Project updated",
                         description: "Project has been updated successfully.",
                     })
+                } else {
+                    toast({
+                        title: "Failed to update project",
+                        description: "Failed to update project data, please try again later.",
+                    })
                 }
-
-                throw new Error("Failed to update project")
-            }).catch((error) => {
+            } catch {
                 toast({
                     title: "Failed to update project",
                     description: "Failed to update project data, please try again later.",
                 })
-            })
+            }
+        })
     }
 
     function deleteProjectAction() {
@@ -154,7 +149,11 @@ export default function ProjectPage() {
             })
     }
 
-    if (!loaded) {
+    if (
+        project.isPending ||
+        serviceData.isPending ||
+        serviceEnvs.isPending
+    ) {
         return <Loading />
     }
 
@@ -164,10 +163,10 @@ export default function ProjectPage() {
                 <div className="">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center">
-                            <h1 className="text-3xl font-bold">{project!.name}</h1>
+                            <h1 className="text-3xl font-bold">{project!.data?.data.name}</h1>
                         </div>
                         <div className="flex items-center space-x-4">
-                            <Link href={project?.service.docs_url!} target="blank">
+                            <Link href={project?.data?.data.service.docs_url!} target="blank">
                                 <Button variant="outline" className="flex items-center gap-x-2">
                                     <ExternalLink className="h-4 w-4" />
                                     Documentation
@@ -203,7 +202,7 @@ export default function ProjectPage() {
 
                     <TabsContent value="applications" className="space-y-4">
                         <div className="grid gap-4 lg:grid-cols-2">
-                            {serviceData?.applications.map((app) => (
+                            {serviceData?.data?.data.applications.map((app) => (
                                 <Card key={app.uuid}>
                                     <CardTitle className="p-6 capitalize flex justify-between items-center">
                                         {app.name}
@@ -244,7 +243,7 @@ export default function ProjectPage() {
                                 Environments
                             </CardTitle>
                             <CardContent className="space-y-4">
-                                {serviceEnvs.map((env) => (
+                                {serviceEnvs.data?.data.map((env) => (
                                     <div className="grid w-full items-center gap-1.5 lg:grid-cols-2" key={env.uuid}>
                                         <Label htmlFor={env.key}>
                                             {env.key}
@@ -254,12 +253,13 @@ export default function ProjectPage() {
                                             placeholder={env.key}
                                             value={env.value}
                                             className=""
-                                            onChange={(e) => {
-                                                setServiceEnvs(prev => prev.map((item) =>
-                                                    item.uuid === env.uuid ? { ...item, value: e.target.value } : item
-                                                ))
-                                            }
-                                            } />
+                                            readOnly
+                                        // onChange={(e) => {
+                                        //     setServiceEnvs(prev => prev.map((item) =>
+                                        //         item.uuid === env.uuid ? { ...item, value: e.target.value } : item
+                                        //     ))
+                                        // }} 
+                                        />
                                     </div>
                                 ))}
                             </CardContent>
@@ -293,20 +293,28 @@ export default function ProjectPage() {
                                 Settings
                             </CardTitle>
                             <CardContent className="space-y-4">
-                                <div className="grid lg:grid-cols-2 w-full items-center gap-1.5">
-                                    <Label htmlFor="projectName">Project name</Label>
-                                    <Input
-                                        type="text"
-                                        id="projectName"
-                                        placeholder="Project name"
-                                        value={project?.name}
-                                        onChange={(e) => setProject(prev => ({ ...prev!, name: e.target.value }))}
-                                    />
-                                </div>
+                                <Form {...serviceForm}>
+                                    <form onSubmit={serviceForm.handleSubmit(updateProjectAction)} className="space-y-4">
+                                        <FormField
+                                            name="name"
+                                            defaultValue={project.data?.data.name}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Project name</FormLabel>
+                                                    <FormControl>
+                                                        <Input {...field} type="text" placeholder="Project name" />
+                                                    </FormControl>
+                                                    <FormMessage {...field} />
+                                                </FormItem>
+                                            )}
+                                        />
 
-                                <Button variant="default" className="w-full" onClick={updateProjectAction}>
-                                    Save
-                                </Button>
+                                        <Button type="submit" variant="default" className="w-full" disabled={updateProjectPending}>
+                                            Save
+                                        </Button>
+                                    </form>
+                                </Form>
+
                             </CardContent>
                         </Card>
 
