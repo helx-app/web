@@ -99,3 +99,33 @@ export async function getServiceEnvs(jwt: string, serviceId: string) {
 
     return data;
 }
+
+export async function startService(jwt: string, serviceId: string) {
+    const { data } = await axios.post(`${apiUrl}/services/${serviceId}/start`, {}, {
+        headers: {
+            Authorization: `Bearer ${jwt}`
+        }
+    });
+
+    return data;
+}
+
+export async function stopService(jwt: string, serviceId: string) {
+    const { data } = await axios.post(`${apiUrl}/services/${serviceId}/stop`, {}, {
+        headers: {
+            Authorization: `Bearer ${jwt}`
+        }
+    });
+
+    return data;
+}
+
+export async function restartService(jwt: string, serviceId: string) {
+    const { data } = await axios.post(`${apiUrl}/services/${serviceId}/restart`, {}, {
+        headers: {
+            Authorization: `Bearer ${jwt}`
+        }
+    });
+
+    return data;
+}

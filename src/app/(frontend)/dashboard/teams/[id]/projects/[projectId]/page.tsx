@@ -23,7 +23,7 @@ import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
 import { SessionContext } from "@/context/SessionContext"
 import { deleteProject, getOneProjects, GetOneProjectsData, updateProject } from "@/lib/api/projects"
-import { EnvsData, getService, getServiceEnvs, ServiceData } from "@/lib/api/services"
+import { EnvsData, getService, getServiceEnvs, restartService, ServiceData, startService, stopService } from "@/lib/api/services"
 import { timeAgo } from "@/lib/common/time"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { z } from "zod"
@@ -75,34 +75,60 @@ export default function ProjectPage() {
         resolver: zodResolver(serviceFormSchema),
     })
 
+    const [controlIsPending, startControlTransition] = useTransition()
+
     function start() {
-        // startServiceById(project!.service_deploy_id!)
-        //     .then(() => {
-        //         toast({
-        //             title: "Service started",
-        //             description: "Service has been started, please wait a few seconds for the service to be up and running.",
-        //         })
-        //     })
+        startControlTransition(async () => {
+            try {
+                await startService(session!.access_token, project!.data!.data.service_deploy_id!)
+                toast({
+                    title: "Service started",
+                    description: "Service has been started, please wait a few seconds for the service to be up and running.",
+                })
+            }
+            catch {
+                toast({
+                    title: "Failed to start service",
+                    description: "Failed to start service, please try again later.",
+                })
+            }
+        })
     }
 
     function stop() {
-        // stopServiceById(project!.service_deploy_id!)
-        //     .then(() => {
-        //         toast({
-        //             title: "Service stopped",
-        //             description: "Service has been stopped, please wait a few seconds for the service to be down.",
-        //         })
-        //     })
+        startControlTransition(async () => {
+            try {
+                await stopService(session!.access_token, project!.data!.data.service_deploy_id!)
+                toast({
+                    title: "Service stopped",
+                    description: "Service has been stopped, please wait a few seconds for the service to be stopped.",
+                })
+            }
+            catch {
+                toast({
+                    title: "Failed to stop service",
+                    description: "Failed to stop service, please try again later.",
+                })
+            }
+        })
     }
 
     function restart() {
-        // restartServiceById(project!.service_deploy_id!)
-        //     .then(() => {
-        //         toast({
-        //             title: "Service restarted",
-        //             description: "Service has been restarted, please wait a few seconds for the service to be up and running.",
-        //         })
-        //     })
+        startControlTransition(async () => {
+            try {
+                await restartService(session!.access_token, project!.data!.data.service_deploy_id!)
+                toast({
+                    title: "Service restarted",
+                    description: "Service has been restarted, please wait a few seconds for the service to be restarted.",
+                })
+            }
+            catch {
+                toast({
+                    title: "Failed to restart service",
+                    description: "Failed to restart service, please try again later.",
+                })
+            }
+        })
     }
 
     const [updateProjectPending, startUpdateProjectTransition] = useTransition()
@@ -279,13 +305,13 @@ export default function ProjectPage() {
                             </CardTitle>
                             <CardContent>
                                 <div className="flex gap-4">
-                                    <Button variant={"default"} onClick={start} disabled={serviceData?.status.includes("running")}>
+                                    <Button variant={"default"} onClick={start} disabled={serviceData?.data?.data.status.toLowerCase().includes("running") || controlIsPending}>
                                         Start
                                     </Button>
-                                    <Button variant={"destructive"} onClick={stop} disabled={!serviceData?.status.includes("running")}>
+                                    <Button variant={"destructive"} onClick={stop} disabled={!serviceData?.data?.data.status.toLowerCase().includes("running") || controlIsPending}>
                                         Stop
                                     </Button>
-                                    <Button variant={"secondary"} onClick={restart}>
+                                    <Button variant={"secondary"} onClick={restart} disabled={controlIsPending}>
                                         Restart
                                     </Button>
                                 </div>
