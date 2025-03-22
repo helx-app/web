@@ -371,7 +371,7 @@ export default function ProjectPage() {
                                             </DialogDescription>
                                         </DialogHeader>
                                         <DialogFooter>
-                                            <DialogClose>
+                                            <DialogClose asChild>
                                                 <Button variant="default" className="w-full">
                                                     Cancel
                                                 </Button>
