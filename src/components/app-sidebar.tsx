@@ -113,11 +113,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         icon: Settings2,
         items: [
           {
-            title: "Coming Soon",
-            url: "#",
-            icon: Clock,
+            title: "Team Settings",
+            url: `/dashboard/teams/${params.id}/settings`,
+            icon: Settings2,
           }
         ],
+        disabled: params.id ? false : true,
       },
     ]
   }

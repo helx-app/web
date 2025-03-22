@@ -356,7 +356,7 @@ export default function ProjectPage() {
                             </CardTitle>
                             <CardContent className="space-y-4">
                                 <Dialog>
-                                    <DialogTrigger>
+                                    <DialogTrigger asChild>
                                         <Button variant="default" className="w-full">
                                             Delete project
                                         </Button>

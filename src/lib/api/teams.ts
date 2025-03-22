@@ -90,3 +90,64 @@ export async function getTeamProjects(jwt: string, teamId: string) {
 
     return data
 }
+
+export interface GetOneTeamResponse {
+    statusCode: number;
+    success: boolean;
+    message: string;
+    error: null;
+    timestamp: number;
+    data: OneTeamData;
+}
+
+export interface OneTeamData {
+    plan: Plan;
+    created_at: Date;
+    id: string;
+    plan_id: number;
+    team_name: string;
+    user_id: string;
+}
+
+export interface Plan {
+    name: string;
+    id: number;
+    price: Price;
+    description: string;
+    updated_at: Date;
+    created_at: Date;
+}
+
+export async function getOneTeam(jwt: string, teamId: string) {
+    const { data } = await axios.get<GetOneTeamResponse>(`${apiUrl}/teams/${teamId}`, {
+        headers: {
+            Authorization: `Bearer ${jwt}`
+        }
+    })
+
+    return data
+}
+
+export async function deleteTeam(jwt: string, teamId: string) {
+    await axios.delete(`${apiUrl}/teams/${teamId}`, {
+        headers: {
+            Authorization: `Bearer ${jwt}`
+        }
+    })
+
+    return true
+}
+
+export interface UpdateTeamRequest {
+    team_name: string;
+}
+
+export async function updateTeam(jwt: string, teamId: string, request: UpdateTeamRequest) {
+    await axios.patch(`${apiUrl}/teams/${teamId}`, request, {
+        headers: {
+            Authorization: `Bearer ${jwt}`
+        }
+    })
+
+    return true
+}
