@@ -67,6 +67,9 @@ export default function Footer() {
                     <div>
                         <h3 className="text-2xl">About</h3>
                         <ul className="mt-5">
+                            <li>
+                                <Link href="mailto:help@cs.helx.app">Support Email: help@cs.helx.app</Link>
+                            </li>
                             {/* <li>
                                 <Link href="#">Twitter</Link>
                             </li>
