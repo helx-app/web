@@ -21,6 +21,10 @@ import {
 import { Button } from "./ui/button"
 import Image from "next/image"
 import Link from "next/link"
+import { useParams } from "next/navigation"
+import { useQuery } from "@tanstack/react-query"
+import { getAllTeams } from "@/lib/api/teams"
+import { SessionContext } from "@/context/SessionContext"
 
 export function TeamSwitcher({
   teams,
@@ -34,6 +38,14 @@ export function TeamSwitcher({
 }) {
   const { isMobile } = useSidebar()
   const [activeTeam, setActiveTeam] = React.useState(teams[0])
+  const params = useParams() as { id: string }
+  const session = React.useContext(SessionContext)
+
+  const teamsData = useQuery({
+    queryKey: ["teams"],
+    queryFn: () => getAllTeams(session?.access_token!),
+    enabled: !!session,
+  })
 
   return (
     <SidebarMenu>
@@ -49,9 +61,11 @@ export function TeamSwitcher({
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">
-                  {activeTeam.name}
+                  {teamsData.data?.data.find((team) => team.id === params.id)?.team_name}
                 </span>
-                <span className="truncate text-xs">{activeTeam.plan}</span>
+                <span className="truncate text-xs">
+                  {teamsData.data?.data.find((team) => team.id === params.id)?.plan.name}
+                </span>
               </div>
               <ChevronsUpDown className="ml-auto" />
             </SidebarMenuButton>
