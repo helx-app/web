@@ -1,9 +1,9 @@
 "use client"
 
 import Loading from "@/components/loading"
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardTitle } from "@/components/ui/card"
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { SessionContext } from "@/context/SessionContext"
@@ -103,33 +103,33 @@ export default function Page() {
                     Danger zone
                 </CardTitle>
                 <CardContent className="space-y-4">
-                    <Dialog>
-                        <DialogTrigger asChild>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
                             <Button variant="default" className="w-full">
                                 Delete team
                             </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogHeader>
-                                <DialogTitle>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>
                                     Are you sure?
-                                </DialogTitle>
-                                <DialogDescription>
+                                </AlertDialogTitle>
+                                <AlertDialogDescription>
                                     This action cannot be undone. This will permanently delete the team and all its projects.
-                                </DialogDescription>
-                            </DialogHeader>
-                            <DialogFooter>
-                                <DialogClose asChild>
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel asChild>
                                     <Button variant="default" className="w-full">
                                         Cancel
                                     </Button>
-                                </DialogClose>
+                                </AlertDialogCancel>
                                 <Button variant="destructive" className="w-full" onClick={deleteTeamAction} disabled={isPending}>
                                     Yes, delete team
                                 </Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                 </CardContent>
             </Card>
         </main>

@@ -3,6 +3,7 @@
 import {
   BookOpen,
   Clock,
+  CreditCard,
   DatabaseIcon,
   FilePlus,
   Folder,
@@ -116,6 +117,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             title: "Team Settings",
             url: `/dashboard/teams/${params.id}/settings`,
             icon: Settings2,
+          },
+          {
+            title: "Billing",
+            url: `/dashboard/teams/${params.id}/billing`,
+            icon: CreditCard
           }
         ],
         disabled: params.id ? false : true,

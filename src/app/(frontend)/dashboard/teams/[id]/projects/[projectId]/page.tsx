@@ -30,7 +30,7 @@ import { z } from "zod"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 
 const cleanUrl = (url: string) => url.replace(/:\d+$/, "");
 
@@ -355,33 +355,33 @@ export default function ProjectPage() {
                                 Danger zone
                             </CardTitle>
                             <CardContent className="space-y-4">
-                                <Dialog>
-                                    <DialogTrigger asChild>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
                                         <Button variant="default" className="w-full">
                                             Delete project
                                         </Button>
-                                    </DialogTrigger>
-                                    <DialogContent>
-                                        <DialogHeader>
-                                            <DialogTitle>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>
                                                 Are you sure?
-                                            </DialogTitle>
-                                            <DialogDescription>
+                                            </AlertDialogTitle>
+                                            <AlertDialogDescription>
                                                 This action cannot be undone. This will permanently delete the project and all of its data.
-                                            </DialogDescription>
-                                        </DialogHeader>
-                                        <DialogFooter>
-                                            <DialogClose asChild>
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel asChild>
                                                 <Button variant="default" className="w-full">
                                                     Cancel
                                                 </Button>
-                                            </DialogClose>
+                                            </AlertDialogCancel>
                                             <Button variant="destructive" className="w-full" onClick={deleteProjectAction} disabled={deleteProjectPending}>
                                                 Yes, delete project
                                             </Button>
-                                        </DialogFooter>
-                                    </DialogContent>
-                                </Dialog>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
                             </CardContent>
                         </Card>
                     </TabsContent>
