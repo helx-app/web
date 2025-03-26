@@ -1,26 +1,26 @@
 import "dotenv/config";
 
-export const s3Bucket = process.env.S3_BUCKET;
+export const s3Bucket = process.env.S3_BUCKET || "";
 if (!s3Bucket) {
     throw new Error("S3_BUCKET is not set");
 }
 
-export const s3Region = process.env.S3_REGION;
+export const s3Region = process.env.S3_REGION || "";
 if (!s3Region) {
     throw new Error("S3_REGION is not set");
 }
 
-export const s3AccessKeyId = process.env.S3_ACCESS_KEY_ID;
+export const s3AccessKeyId = process.env.S3_ACCESS_KEY_ID || "";
 if (!s3AccessKeyId) {
     throw new Error("S3_ACCESS_KEY_ID is not set");
 }
 
-export const s3SecretAccessKey = process.env.S3_SECRET_ACCESS_KEY;
+export const s3SecretAccessKey = process.env.S3_SECRET_ACCESS_KEY || "";
 if (!s3SecretAccessKey) {
     throw new Error("S3_SECRET_ACCESS_KEY is not set");
 }
 
-export const s3Endpoint = process.env.S3_ENDPOINT;
+export const s3Endpoint = process.env.S3_ENDPOINT || "";
 if (!s3Endpoint) {
     throw new Error("S3_ENDPOINT is not set");
 }
