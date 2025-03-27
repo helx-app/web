@@ -45,14 +45,13 @@ export default function Page() {
         }
 
         startTransition(async () => {
-            await postTeam(session?.access_token, {
+            const result = await postTeam(session?.access_token, {
                 plan_id: parseInt(values.planId),
                 team_name: values.name,
             })
 
-            router.push(`/dashboard/teams`)
+            router.push(result.data.payment_link)
         })
-
     }
 
     return (
@@ -94,7 +93,7 @@ export default function Page() {
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                {plans.filter((plan) => plan.name.toLowerCase() === "free").map((plan, index) => (
+                                                {plans.map((plan, index) => (
                                                     <SelectItem key={index} value={plan.id.toString()} className="cursor-pointer">
                                                         {plan.name} - {plan.price}$/month
                                                     </SelectItem>

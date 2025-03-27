@@ -25,25 +25,16 @@ export const Plans: CollectionConfig = {
             required: true,
         },
         {
-            name: 'limits',
+            name: "dodo_product_id",
+            type: "text",
             required: true,
-            type: "array",
-            minRows: 1,
-            maxRows: 1,
-            fields: [
-                {
-                    name: 'cpus',
-                    type: "text",
-                },
-                {
-                    name: 'memory',
-                    type: "text",
-                },
-                {
-                    name: 'max_projects',
-                    type: "number"
-                }
-            ]
+            defaultValue: ""
+        },
+        {
+            name: "projects_included",
+            type: "number",
+            required: true,
+            defaultValue: 0
         }
     ],
 }

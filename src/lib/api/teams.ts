@@ -49,14 +49,38 @@ export interface PostTeamRequest {
     team_name: string;
 }
 
-export async function postTeam(jwt: string, request: PostTeamRequest) {
-    await axios.post(`${apiUrl}/teams`, request, {
+export interface PostTeamResponse {
+    statusCode: number;
+    success: boolean;
+    message: string;
+    error: null;
+    timestamp: number;
+    data: PostTeamResponseData;
+}
+
+export interface PostTeamResponseData {
+    customer: Customer;
+    recurring_pre_tax_amount: number;
+    subscription_id: string;
+    client_secret: string;
+    discount_id: string;
+    payment_link: string;
+}
+
+export interface Customer {
+    customer_id: string;
+    email: string;
+    name: string;
+}
+
+export async function postTeam(jwt: string, request: PostTeamRequest): Promise<PostTeamResponse> {
+    const data = await axios.post<PostTeamResponse>(`${apiUrl}/teams`, request, {
         headers: {
             Authorization: `Bearer ${jwt}`
         }
     })
 
-    return true
+    return data.data
 }
 
 export interface GetAllTeamProjectsResponse {

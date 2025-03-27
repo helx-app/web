@@ -165,12 +165,8 @@ export interface Plan {
   name: string;
   price: number;
   description: string;
-  limits: {
-    cpus?: string | null;
-    memory?: string | null;
-    max_projects?: number | null;
-    id?: string | null;
-  }[];
+  dodo_product_id: string;
+  projects_included: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -335,14 +331,8 @@ export interface PlanSelect<T extends boolean = true> {
   name?: T;
   price?: T;
   description?: T;
-  limits?:
-    | T
-    | {
-        cpus?: T;
-        memory?: T;
-        max_projects?: T;
-        id?: T;
-      };
+  dodo_product_id?: T;
+  projects_included?: T;
   updatedAt?: T;
   createdAt?: T;
 }

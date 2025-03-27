@@ -7,11 +7,14 @@ import Link from "next/link";
 
 export default function Page() {
     const features = [
-        { name: "Projects", free: "1", production: "10", enterprise: "Unlimited" },
-        { name: "Team Members", free: "1", production: "10", enterprise: "Unlimited" },
-        { name: "Support", free: "24/7", production: "24/7 Priority", enterprise: "24/7 VIP" },
-        { name: "Custom Domains", free: false, production: true, enterprise: true },
-        { name: "Dedicated Server", free: false, production: false, enterprise: true },
+        { name: "Projects", starter: "1", pro: "4", super: "10" },
+        // { name: "Team Members", starter: "1", pro: "5", super: "10" },
+        { name: "Support", starter: "24/7", pro: "24/7 Priority", super: "24/7 VIP" },
+        { name: "Uptime Guarantee", starter: "99.9%", pro: "99.99%", super: "99.99%" },
+        { name: "Custom Domains", starter: true, pro: true, super: true },
+        { name: "Deploy 100+ Apps", starter: true, pro: true, super: true },
+        { name: "SSL Certificates", starter: true, pro: true, super: true },
+        { name: "Storage", starter: "Unlimited, fair usage", pro: "Unlimited, fair usage", super: "Unlimited, fair usage" },
     ]
 
     const PricingCard = ({ title, description, price, isPopular }: {
@@ -38,7 +41,7 @@ export default function Page() {
                 </div>
 
                 <Link href={"/dashboard"}>
-                    <Button className="w-full mt-6">Get Started</Button>
+                    <Button className="w-full mt-6">Try for FREE</Button>
                 </Link>
             </div>
         </div>
@@ -67,9 +70,9 @@ export default function Page() {
                         {/* Pricing Cards - Responsive Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
                             <div className="hidden lg:block"></div> {/* Empty column for alignment */}
-                            <PricingCard title="Free" description="For individuals" price={0} />
-                            <PricingCard title="Production" description="For small teams" price={10} isPopular={true} />
-                            <PricingCard title="Enterprise" description="For large organizations" price={99} />
+                            <PricingCard title="Starter" description="Good for starter deploy" price={5} />
+                            <PricingCard title="Pro" description="Save 10% on 4 projects" price={18} />
+                            <PricingCard title="Super" description="Get 2 projects FREE when you buy 10" price={40} isPopular />
                         </div>
 
                         {/* Feature Comparison Table */}
@@ -78,9 +81,9 @@ export default function Page() {
                                 <thead>
                                     <tr className="text-left">
                                         <th className="p-4 font-medium">Features</th>
-                                        <th className="p-4 text-center">Free</th>
-                                        <th className="p-4 text-center">Production</th>
-                                        <th className="p-4 text-center">Enterprise</th>
+                                        <th className="p-4 text-center">Starter</th>
+                                        <th className="p-4 text-center">Pro</th>
+                                        <th className="p-4 text-center">Super</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -88,36 +91,36 @@ export default function Page() {
                                         <tr key={index} className={index % 2 === 0 ? "bg-card/30" : "bg-card/10"}>
                                             <td className="p-4 font-medium">{feature.name}</td>
                                             <td className="p-4 text-center">
-                                                {typeof feature.free === "boolean" ? (
-                                                    feature.free ? (
+                                                {typeof feature.starter === "boolean" ? (
+                                                    feature.starter ? (
                                                         <Check className="h-5 w-5 text-green-500 mx-auto" />
                                                     ) : (
                                                         <X className="h-5 w-5 text-gray-500 mx-auto" />
                                                     )
                                                 ) : (
-                                                    feature.free
+                                                    feature.starter
                                                 )}
                                             </td>
                                             <td className="p-4 text-center">
-                                                {typeof feature.production === "boolean" ? (
-                                                    feature.production ? (
+                                                {typeof feature.pro === "boolean" ? (
+                                                    feature.pro ? (
                                                         <Check className="h-5 w-5 text-green-500 mx-auto" />
                                                     ) : (
                                                         <X className="h-5 w-5 text-gray-500 mx-auto" />
                                                     )
                                                 ) : (
-                                                    feature.production
+                                                    feature.pro
                                                 )}
                                             </td>
                                             <td className="p-4 text-center">
-                                                {typeof feature.enterprise === "boolean" ? (
-                                                    feature.enterprise ? (
+                                                {typeof feature.super === "boolean" ? (
+                                                    feature.super ? (
                                                         <Check className="h-5 w-5 text-green-500 mx-auto" />
                                                     ) : (
                                                         <X className="h-5 w-5 text-gray-500 mx-auto" />
                                                     )
                                                 ) : (
-                                                    feature.enterprise
+                                                    feature.super
                                                 )}
                                             </td>
                                         </tr>
