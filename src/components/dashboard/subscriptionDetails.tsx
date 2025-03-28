@@ -1,24 +1,14 @@
 "use client"
 
-import { useContext, useState } from "react"
+import { useContext } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { AlertCircle, CheckCircle2, Check } from "lucide-react"
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+import { AlertCircle, CheckCircle2 } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
 import { useParams } from "next/navigation"
 import { SessionContext } from "@/context/SessionContext"
-import { getOneTeam, getPayments, getPortalSession, getSubscription } from "@/lib/api/teams"
+import { getOneTeam, getPortalSession, getSubscription } from "@/lib/api/teams"
 import Link from "next/link"
 import Loading from "../loading"
 

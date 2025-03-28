@@ -1,10 +1,8 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Download } from "lucide-react"
 import { SessionContext } from "@/context/SessionContext";
 import { getOneTeam, getPayments } from "@/lib/api/teams";
 import { useQuery } from "@tanstack/react-query";
@@ -26,8 +24,6 @@ export function BillingHistory() {
         queryFn: () => getPayments(session?.access_token!, team.data?.data.subscriptions[0].dodo_subscription_id!),
         enabled: !!session && !!team.data?.data.subscriptions[0].id,
     })
-
-    console.log(payments.data?.data)
 
     return (
         <Card>
