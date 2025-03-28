@@ -51,7 +51,7 @@ export function SubscriptionDetails() {
             <Card>
                 <CardHeader className="pb-3">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                        <CardTitle>Subscription Status</CardTitle>
+                        <CardTitle>{`Subscription Status (${subscription?.data.subscription_id})`}</CardTitle>
                         {subscriptionData.status ? (
                             <Badge className="w-fit bg-green-500 hover:bg-green-600">
                                 <CheckCircle2 className="mr-1 h-3 w-3" /> Active
