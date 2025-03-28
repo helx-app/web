@@ -25,7 +25,7 @@ const formSchema = z.object({
         }),
 })
 
-export default function Page() {
+export default function CreateTeamPage() {
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {

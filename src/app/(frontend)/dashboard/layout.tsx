@@ -11,7 +11,6 @@ import {
     BreadcrumbItem,
     BreadcrumbLink,
     BreadcrumbList,
-    BreadcrumbPage,
     BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
@@ -22,28 +21,19 @@ import {
 } from "@/components/ui/sidebar"
 import { Button } from "@/components/ui/button";
 import { SessionContext } from "@/context/SessionContext";
-import { Tables } from "@/types/database.types"
-import { Media, Plan, Service } from "@/payload-types"
 import getServices from "@/lib/payload/getServices";
-import { useToast } from "@/hooks/use-toast";
 import { PlansContext } from "@/context/PlansContext";
 import { ServicesContext } from "@/context/ServicesContext";
 import { ProjectsContext } from "@/context/ProjectsContext";
 import Loading from "@/components/loading";
 import Link from "next/link";
 import Image from "next/image";
-import { getAllProjects, GetAllProjectsData } from "@/lib/api/projects";
+import { getAllProjects } from "@/lib/api/projects";
 import { useTeamQuery } from "@/lib/query/teamsQuery";
-import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import LiquidChrome from "@/components/LiquidChrome/LiquidChrome";
 import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { postTeam } from "@/lib/api/teams";
+import { useQuery } from "@tanstack/react-query";
 import getPlans from "@/lib/payload/getPlans";
+import CreateFirstTeam from "./CreateFirstTeam";
 
 const formSchema = z.object({
     teamName: z.string()
@@ -64,13 +54,6 @@ export default function Layout({
     const [session, setSession] = useState<Session | null>(null);
     const teams = useTeamQuery(!!session, session?.access_token!)
 
-    const form = useForm<z.infer<typeof formSchema>>({
-        resolver: zodResolver(formSchema),
-        defaultValues: {
-            teamName: "",
-        },
-    })
-
     const { data: projectData, isPending: projectDataPending } = useQuery({
         queryKey: ["projects"],
         queryFn: () => getAllProjects(session?.access_token!),
@@ -89,28 +72,7 @@ export default function Layout({
         enabled: !!session && !!supabase
     })
 
-    const teamMutation = useMutation({
-        mutationKey: ["teams"],
-        mutationFn(data: z.infer<typeof formSchema>) {
-            return postTeam(session?.access_token!, {
-                team_name: data.teamName,
-                plan_id: plansData!.find(plan => plan.name.toLowerCase() === "free")!.id
-            })
-        }
-    })
-
     const [hasTeam, setHasTeam] = useState(false)
-    const [mutateTeamIsPending, startMutateTeamTransition] = useTransition()
-
-    function onSubmit(values: z.infer<typeof formSchema>) {
-        startMutateTeamTransition(async () => {
-            await teamMutation.mutateAsync({
-                teamName: values.teamName
-            })
-
-            return setHasTeam(true)
-        })
-    }
 
     useEffect(() => {
         if (!teams.data) return;
@@ -176,43 +138,11 @@ export default function Layout({
         )
     }
 
-    if (!hasTeam) {
+    if (!hasTeam && !projectDataPending && !servicesDataPending && !plansDataPending) {
         return (
-            <main className="relative overflow-clip">
-                <LiquidChrome className="w-full h-screen absolute top-0 z-0" interactive={false}
-                    baseColor={[.45, .1, .2]} />
-                <section className="flex items-center justify-center h-screen container relative z-10">
-                    <Card className="pt-6 w-full max-w-md">
-                        <CardTitle className="px-6">
-                            Let's create your first team
-                        </CardTitle>
-                        <CardDescription className="px-6 mt-2">
-                            Teams are a great way to organize your projects. Create a team to get started.
-                        </CardDescription>
-                        <CardContent className="mt-5">
-                            <Form {...form} >
-                                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-                                    <FormField
-                                        name="teamName"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>Team name</FormLabel>
-                                                <FormControl>
-                                                    <Input {...field} type="text" placeholder="Team name" />
-                                                </FormControl>
-                                                <FormMessage {...field} />
-                                            </FormItem>
-                                        )}
-                                    />
-                                    <Button disabled={mutateTeamIsPending} className="w-full" type="submit">
-                                        Create Team
-                                    </Button>
-                                </form>
-                            </Form>
-                        </CardContent>
-                    </Card>
-                </section>
-            </main>
+            <Context>
+                <CreateFirstTeam />
+            </Context>
         )
     }
 

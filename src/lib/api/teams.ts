@@ -131,6 +131,15 @@ export interface OneTeamData {
     plan_id: number;
     team_name: string;
     user_id: string;
+    active: boolean;
+    subscriptions: Subscriptions[];
+}
+
+export interface Subscriptions {
+    id: string;
+    created_at: Date;
+    dodo_subscription_id: string;
+    team_id: string;
 }
 
 export interface Plan {
@@ -174,4 +183,109 @@ export async function updateTeam(jwt: string, teamId: string, request: UpdateTea
     })
 
     return true
+}
+
+export interface GetPortalResponse {
+    statusCode: number;
+    success: boolean;
+    message: string;
+    error: null;
+    timestamp: number;
+    data: PortalData;
+}
+
+export interface PortalData {
+    link: string;
+}
+
+export async function getPortalSession(jwt: string): Promise<GetPortalResponse> {
+    const { data } = await axios.get<GetPortalResponse>(`${apiUrl}/subscriptions/portal`, {
+        headers: {
+            Authorization: `Bearer ${jwt}`
+        }
+    })
+
+    return data
+}
+
+export interface GetPaymentResponse {
+    statusCode: number;
+    success: boolean;
+    message: string;
+    error: null;
+    timestamp: number;
+    data: PaymentsData[];
+}
+
+export interface PaymentsData {
+    created_at: string;
+    currency: string;
+    customer: string;
+    metadata: Record<string, string>;
+    payment_id: string;
+    total_amount: number;
+    payment_method?: string | null | undefined;
+    payment_method_type?: string | null | undefined;
+    status?: string | null | undefined;
+    subscription_id?: string | null | undefined;
+}
+
+export async function getPayments(jwt: string, subscriptionId: string): Promise<GetPaymentResponse> {
+    const { data } = await axios.get<GetPaymentResponse>(`${apiUrl}/subscriptions/payments/${subscriptionId}`, {
+        headers: {
+            Authorization: `Bearer ${jwt}`
+        }
+    })
+
+    return data
+}
+
+export interface GetSubscriptionResponse {
+    statusCode: number;
+    success: boolean;
+    message: string;
+    error: null;
+    timestamp: number;
+    data: SubscriptionData;
+}
+
+export interface SubscriptionData {
+    subscription_id: string;
+    recurring_pre_tax_amount: number;
+    tax_inclusive: boolean;
+    currency: string;
+    status: string;
+    created_at: Date;
+    product_id: string;
+    quantity: number;
+    trial_period_days: number;
+    subscription_period_interval: string;
+    payment_frequency_interval: string;
+    subscription_period_count: number;
+    payment_frequency_count: number;
+    next_billing_date: string;
+    customer: Customer;
+    metadata: Metadata;
+    discount_id: null;
+    cancelled_at: null;
+}
+
+export interface Customer {
+    customer_id: string;
+    name: string;
+    email: string;
+}
+
+export interface Metadata {
+}
+
+
+export async function getSubscription(jwt: string, subscriptionId: string): Promise<GetSubscriptionResponse> {
+    const { data } = await axios.get<GetSubscriptionResponse>(`${apiUrl}/subscriptions/${subscriptionId}`, {
+        headers: {
+            Authorization: `Bearer ${jwt}`
+        }
+    })
+
+    return data
 }

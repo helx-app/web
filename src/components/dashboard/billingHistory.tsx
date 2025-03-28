@@ -5,52 +5,35 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Download } from "lucide-react"
+import { SessionContext } from "@/context/SessionContext";
+import { getOneTeam, getPayments } from "@/lib/api/teams";
+import { useQuery } from "@tanstack/react-query";
+import { useContext } from "react";
+import { useParams } from "next/navigation"
 
 export function BillingHistory() {
-    // This would come from your backend in a real application
-    const invoices = [
-        {
-            id: "INV-001",
-            date: "Mar 26, 2025",
-            amount: "$49.99",
-            status: "paid",
-            description: "Pro Plan - Monthly",
-        },
-        {
-            id: "INV-002",
-            date: "Feb 26, 2025",
-            amount: "$49.99",
-            status: "paid",
-            description: "Pro Plan - Monthly",
-        },
-        {
-            id: "INV-003",
-            date: "Jan 26, 2025",
-            amount: "$49.99",
-            status: "paid",
-            description: "Pro Plan - Monthly",
-        },
-        {
-            id: "INV-004",
-            date: "Dec 26, 2024",
-            amount: "$49.99",
-            status: "paid",
-            description: "Pro Plan - Monthly",
-        },
-        {
-            id: "INV-005",
-            date: "Nov 26, 2024",
-            amount: "$49.99",
-            status: "paid",
-            description: "Pro Plan - Monthly",
-        },
-    ]
+    const params = useParams() as { id: string }
+
+    const session = useContext(SessionContext)
+    const team = useQuery({
+        queryKey: ["team", params.id],
+        queryFn: () => getOneTeam(session?.access_token!, params.id),
+        enabled: !!session,
+    })
+
+    const payments = useQuery({
+        queryKey: ["payments"],
+        queryFn: () => getPayments(session?.access_token!, team.data?.data.subscriptions[0].dodo_subscription_id!),
+        enabled: !!session && !!team.data?.data.subscriptions[0].id,
+    })
+
+    console.log(payments.data?.data)
 
     return (
         <Card>
             <CardHeader>
                 <CardTitle>Billing History</CardTitle>
-                <CardDescription>View and download your past invoices</CardDescription>
+                <CardDescription>View your past invoices</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="overflow-x-auto">
@@ -58,31 +41,24 @@ export function BillingHistory() {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Invoice</TableHead>
-                                <TableHead>Date</TableHead>
-                                <TableHead>Amount</TableHead>
                                 <TableHead>Status</TableHead>
-                                <TableHead className="hidden md:table-cell">Description</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
+                                <TableHead>Payment Method</TableHead>
+                                <TableHead>Amount</TableHead>
+                                <TableHead>Date</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {invoices.map((invoice) => (
-                                <TableRow key={invoice.id}>
-                                    <TableCell className="font-medium whitespace-nowrap">{invoice.id}</TableCell>
-                                    <TableCell>{invoice.date}</TableCell>
-                                    <TableCell>{invoice.amount}</TableCell>
+                            {payments.data?.data.map((invoice) => (
+                                <TableRow key={invoice.payment_id}>
+                                    <TableCell className="font-medium whitespace-nowrap">{invoice.payment_id}</TableCell>
                                     <TableCell>
-                                        <Badge variant={invoice.status === "paid" ? "outline" : "destructive"} className="capitalize">
+                                        <Badge variant={invoice.status === "succeeded" ? "outline" : "destructive"} className="capitalize">
                                             {invoice.status}
                                         </Badge>
                                     </TableCell>
-                                    <TableCell className="hidden md:table-cell">{invoice.description}</TableCell>
-                                    <TableCell className="text-right">
-                                        <Button variant="ghost" size="sm" className="px-2 sm:px-3">
-                                            <Download className="h-4 w-4 sm:mr-2" />
-                                            <span className="hidden sm:inline">PDF</span>
-                                        </Button>
-                                    </TableCell>
+                                    <TableCell className="uppercase">{invoice.payment_method}</TableCell>
+                                    <TableCell>{`${invoice.currency} ${invoice.total_amount}`}</TableCell>
+                                    <TableCell>{new Date(invoice.created_at).toUTCString()}</TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
