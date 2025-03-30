@@ -3,6 +3,7 @@ import { IBM_Plex_Sans, IBM_Plex_Serif } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import ClientProvider from "./ClientProvider";
+import ChatwootLiveChat from "./ChatwootLiveChat";
 
 const ibmPlexSerif = IBM_Plex_Serif({
   weight: [
@@ -58,6 +59,7 @@ export default function RootLayout({
                   </p>
                 </div>
               </header>
+              <ChatwootLiveChat />
               {children}
             </main>
           </ClientProvider>
