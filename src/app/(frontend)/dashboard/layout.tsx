@@ -174,9 +174,11 @@ export default function Layout({
                                     </BreadcrumbList>
                                 </Breadcrumb>
                             </div>
-                            <Button variant={"outline"}>
-                                Feedback
-                            </Button>
+                            <Link href={"/dashboard/feedback"} passHref>
+                                <Button variant={"outline"}>
+                                    Feedback
+                                </Button>
+                            </Link>
                         </div>
                     </header>
                     <main className="p-4 pt-0">

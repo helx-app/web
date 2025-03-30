@@ -102,9 +102,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         icon: BookOpen,
         items: [
           {
-            title: "Coming Soon",
-            url: "#",
-            icon: Clock,
+            title: "Guides",
+            url: "https://docs.helx.app",
+            icon: BookOpen,
           }
         ],
       },
