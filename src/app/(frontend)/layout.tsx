@@ -55,7 +55,7 @@ export default function RootLayout({
               <header className="w-full bg-primary relative">
                 <div className="container py-4">
                   <p className="text-center text-xs md:text-sm">
-                    Beta Launch! Some features are still in progress, but you can start using Helx now. Feedback welcome!
+                    Early access! Some features are still in progress. Feedback welcome!
                   </p>
                 </div>
               </header>

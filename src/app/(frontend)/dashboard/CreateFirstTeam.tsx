@@ -109,7 +109,7 @@ export default function CreateFirstTeam() {
                                     )}
                                 />
                                 <Button disabled={isPending} className="w-full" type="submit">
-                                    Create Team
+                                    Start Free for 7 Days
                                 </Button>
                             </form>
                         </Form>
