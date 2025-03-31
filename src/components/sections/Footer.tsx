@@ -54,14 +54,14 @@ export default function Footer() {
                         <h3 className="text-2xl">Legal</h3>
                         <ul className="mt-5">
                             <li>
-                                <Link href="/privacy-policy">Privacy Polcy</Link>
+                                <Link href="/privacy-policy">Privacy Policy</Link>
                             </li>
                             <li>
                                 <Link href="/term-of-service">Term of Service</Link>
                             </li>
-                            {/* <li>
-                                <Link href="#">Instagram</Link>
-                            </li> */}
+                            <li>
+                                <Link href="/refund-policy">Refund Policy</Link>
+                            </li>
                         </ul>
                     </div>
                     <div>
