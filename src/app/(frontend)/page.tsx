@@ -85,15 +85,13 @@ export default function Home() {
               Helx is a platform that allows you to deploy your self-hosted applications without the hassle of self-hosting. Just click, deploy, and go.
             </p>
 
-            <div className="mt-10 flex gap-x-5">
+            <div className="mt-10 flex flex-col items-center gap-y-5">
               <Link href="/dashboard">
                 <Button>
                   Start Deploying
                 </Button>
               </Link>
-              <Button variant="secondary">
-                Learn More
-              </Button>
+              <Link href="https://www.producthunt.com/posts/helx?embed=true&utm_source=badge-featured&utm_medium=badge&utm_souce=badge-helx" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=944251&theme=light&t=1743401248252" alt="Helx - Deploy&#0032;your&#0032;self&#0045;hosted&#0032;applications&#0032;without&#0032;VPS | Product Hunt" width="250" height="54" /></Link>
             </div>
           </div>
           <div className="w-full mx-auto mt-20">
