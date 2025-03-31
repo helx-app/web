@@ -34,6 +34,16 @@ const imbPlexSans = IBM_Plex_Sans({
 export const metadata: Metadata = {
   title: "Helx | Deploy your self-hosted applications",
   description: "Helx is a platform that allows you to deploy your self-hosted applications without the hassle of self-hosting. Just click, deploy, and go.",
+  keywords: "self-hosted application deployment, easy application deployment, hassle-free self-hosting, click-and-deploy platform, application deployment made easy, self-hosting simplified, deploy applications effortlessly, platform for self-hosted apps, click to deploy apps, simple self-hosting.",
+  robots: {
+    index: true,
+    follow: true,
+  },
+  authors: [
+    {
+      name: "Helx",
+    }
+  ],
 };
 
 export default function RootLayout({
