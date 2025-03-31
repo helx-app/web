@@ -64,14 +64,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         items: [
           {
             title: "List App",
-            url: "/dashboard/applications",
+            url: "/self-hosted",
             icon: List,
           },
-          {
-            title: "Request App",
-            url: "#",
-            icon: FilePlus,
-          }
         ],
       },
       {
